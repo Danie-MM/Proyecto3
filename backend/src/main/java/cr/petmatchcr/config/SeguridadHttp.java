@@ -84,6 +84,8 @@ class SeguridadHttp {
                         auth.requestMatchers(pruebaPost, pruebaGet).permitAll();
                     }
 
+                    auth.requestMatchers(HttpMethod.GET, "/api/v1/auditoria").hasRole("ADMINISTRADOR");
+
                     auth.anyRequest().authenticated();
                 })
                 .exceptionHandling(exceptions -> exceptions
