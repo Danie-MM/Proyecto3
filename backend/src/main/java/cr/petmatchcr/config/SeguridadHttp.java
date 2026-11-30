@@ -20,7 +20,6 @@ import java.nio.charset.StandardCharsets;
 @Configuration
 class SeguridadHttp {
 
-    // NOTA: Si IntelliJ te marca un error en "http.build()", agrégale "throws Exception" al lado del nombre de este método
     @Bean
     SecurityFilterChain rutas(HttpSecurity http, Environment entorno, ObjectMapper json) throws Exception {
         boolean pruebaTecnica = entorno.acceptsProfiles(Profiles.of("local", "test"));
@@ -28,14 +27,16 @@ class SeguridadHttp {
         var guardar = rutas.matcher(HttpMethod.POST, "/api/v1/pruebas-entorno");
         var consultar = rutas.matcher(HttpMethod.GET, "/api/v1/pruebas-entorno/{id}");
 
-        // --- 1. Cree la ruta de tus campañas ---
+        // --- 1. Rutas de tus módulos (Campañas y Aportes) ---
         var campanias = rutas.matcher("/api/v1/campanias/**");
+        var aportes = rutas.matcher("/api/v1/aportes/**");
 
         http.authorizeHttpRequests(reglas -> {
             reglas.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll();
+            reglas.requestMatchers("/error").permitAll();
 
-            // --- 2. Damos permiso libre a tu módulo ---
-            reglas.requestMatchers(campanias).permitAll();
+            // --- 2. Permiso libre para Campañas y Aportes ---
+            reglas.requestMatchers(campanias, aportes).permitAll();
 
             if (pruebaTecnica) {
                 reglas.requestMatchers(guardar, consultar).permitAll();
@@ -43,12 +44,12 @@ class SeguridadHttp {
             reglas.anyRequest().denyAll();
         });
 
-        // --- 3. Apagamos el bloqueo CSRF solo para tus campañas (necesario para Postman) ---
+        // --- 3. Apagar bloqueo CSRF para Campañas y Aportes (necesario para Postman) ---
         http.csrf(csrf -> {
             if (pruebaTecnica) {
-                csrf.ignoringRequestMatchers(guardar, campanias);
+                csrf.ignoringRequestMatchers(guardar, campanias, aportes);
             } else {
-                csrf.ignoringRequestMatchers(campanias);
+                csrf.ignoringRequestMatchers(campanias, aportes);
             }
         });
 
