@@ -1,3 +1,4 @@
+import { auditoriaGuard } from './features/acceso/auditoria/auditoria.guard';
 
 import { Routes } from '@angular/router';
 
@@ -83,6 +84,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/acceso/organizaciones/miembros/miembros')
       .then(modulo => modulo.Miembros)
   },
+  { path: 'auditoria', canActivate: [auditoriaGuard], loadComponent: () => import('./features/acceso/auditoria/auditoria.component').then(m => m.AuditoriaComponent) },
   {
     path: '**',
     redirectTo: 'login'
