@@ -1,6 +1,8 @@
 package cr.petmatchcr.acceso.services;
 
 import cr.petmatchcr.acceso.api.IdentidadActual;
+import cr.petmatchcr.acceso.api.AuditoriaApi;
+import cr.petmatchcr.acceso.dto.EventoAuditoriaRequest;
 import cr.petmatchcr.acceso.dto.OrganizacionResponse;
 import cr.petmatchcr.acceso.dto.OrganizacionMiembroResponse;
 import cr.petmatchcr.acceso.entities.*;
@@ -31,6 +33,7 @@ public class OrganizacionService {
     private final UsuarioRepository usuarios;
     private final IdentidadActual identidad;
     private final JdbcTemplate jdbc;
+    private final AuditoriaApi auditoria;
 
     /**
      * Busca al usuario que tiene la sesión iniciada.
@@ -76,6 +79,15 @@ public class OrganizacionService {
         miembro.setPuedeAdministrar(true);
         miembro.setActivo(true);
         miembros.saveAndFlush(miembro);
+
+        UUID trazaId = UUID.randomUUID();
+
+        registrarAuditoria(usuario, organizacion.getId(),
+                "ORGANIZACION_CREADA", trazaId, "Organizacion registrada.");
+
+        registrarAuditoria(usuario, organizacion.getId(),
+                "PERMISO_OTORGADO", trazaId,
+                "Administrador inicial: " + usuario.getIdPublico());
 
         return organizacion;
     }
@@ -127,6 +139,7 @@ public class OrganizacionService {
     public void agregarMiembro(UUID organizacionId, UUID usuarioId,
                                boolean administrador) {
 
+        Usuario actor = usuarioActual();
         Organizacion organizacion = verificarPermiso(organizacionId);
 
         Usuario usuario = usuarios.findByIdPublico(usuarioId)
@@ -138,6 +151,10 @@ public class OrganizacionService {
                 .findByOrganizacionIdAndUsuarioId(organizacionId, usuario.getId())
                 .orElseGet(OrganizacionMiembro::new);
 
+        boolean nuevo = miembro.getId() == null;
+        boolean estabaActivo = !nuevo && miembro.isActivo();
+        boolean teniaPermiso = estabaActivo && miembro.isPuedeAdministrar();
+
         if (miembro.isActivo() && miembro.isPuedeAdministrar() && !administrador) {
             verificarAdministradores(organizacionId);
         }
@@ -148,6 +165,25 @@ public class OrganizacionService {
         miembro.setActivo(true);
 
         miembros.saveAndFlush(miembro);
+
+        UUID trazaId = UUID.randomUUID();
+        String resumen = "Miembro: " + usuario.getIdPublico();
+
+        if (nuevo) {
+            registrarAuditoria(actor, organizacionId,
+                    "MIEMBRO_AGREGADO", trazaId, resumen);
+        } else if (!estabaActivo) {
+            registrarAuditoria(actor, organizacionId,
+                    "MIEMBRO_REACTIVADO", trazaId, resumen);
+        }
+
+        if (administrador && !teniaPermiso) {
+            registrarAuditoria(actor, organizacionId,
+                    "PERMISO_OTORGADO", trazaId, resumen);
+        } else if (!administrador && teniaPermiso) {
+            registrarAuditoria(actor, organizacionId,
+                    "PERMISO_REVOCADO", trazaId, resumen);
+        }
     }
 
     /**
@@ -157,6 +193,7 @@ public class OrganizacionService {
     public void cambiarPermiso(UUID organizacionId, UUID usuarioId,
                                boolean administrador) {
 
+        Usuario actor = usuarioActual();
         verificarPermiso(organizacionId);
 
         Usuario usuario = usuarios.findByIdPublico(usuarioId)
@@ -173,8 +210,18 @@ public class OrganizacionService {
             verificarAdministradores(organizacionId);
         }
 
+        boolean permisoAnterior = miembro.isPuedeAdministrar();
+
         miembro.setPuedeAdministrar(administrador);
         miembros.saveAndFlush(miembro);
+
+        if (permisoAnterior != administrador) {
+            String tipoEvento = administrador
+                    ? "PERMISO_OTORGADO" : "PERMISO_REVOCADO";
+
+            registrarAuditoria(actor, organizacionId, tipoEvento,
+                    UUID.randomUUID(), "Miembro: " + usuario.getIdPublico());
+        }
     }
 
     /**
@@ -182,6 +229,7 @@ public class OrganizacionService {
      */
     @Transactional
     public void quitarMiembro(UUID organizacionId, UUID usuarioId) {
+        Usuario actor = usuarioActual();
         verificarPermiso(organizacionId);
 
         Usuario usuario = usuarios.findByIdPublico(usuarioId)
@@ -198,9 +246,22 @@ public class OrganizacionService {
             verificarAdministradores(organizacionId);
         }
 
+        boolean teniaPermiso = miembro.isPuedeAdministrar();
+
         miembro.setActivo(false);
         miembro.setPuedeAdministrar(false);
         miembros.saveAndFlush(miembro);
+
+        UUID trazaId = UUID.randomUUID();
+        String resumen = "Miembro: " + usuario.getIdPublico();
+
+        registrarAuditoria(actor, organizacionId,
+                "MIEMBRO_DESACTIVADO", trazaId, resumen);
+
+        if (teniaPermiso) {
+            registrarAuditoria(actor, organizacionId,
+                    "PERMISO_REVOCADO", trazaId, resumen);
+        }
     }
 
     /**
@@ -290,5 +351,29 @@ public class OrganizacionService {
                         miembro.isPuedeAdministrar(),
                         miembro.isActivo()))
                 .toList();
+    }
+
+
+    /**
+     * Registra los cambios realizados en una organizacion.
+     * @param actor Usuario que realiza la operacion.
+     * @param organizacionId Identificador de la organizacion.
+     * @param tipoEvento Tipo de cambio realizado.
+     * @param trazaId Identificador de la operacion.
+     * @param resumen Descripcion del cambio.
+     */
+    private void registrarAuditoria(Usuario actor, UUID organizacionId,
+                                    String tipoEvento, UUID trazaId, String resumen) {
+        EventoAuditoriaRequest evento = new EventoAuditoriaRequest(
+                actor.getIdPublico(),
+                TipoActor.USUARIO,
+                tipoEvento,
+                "ORGANIZACION",
+                organizacionId,
+                ResultadoAuditoria.EXITO,
+                trazaId,
+                resumen);
+
+        auditoria.registrarEventoSensible(evento);
     }
 }
