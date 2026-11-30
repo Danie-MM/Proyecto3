@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
+import { destinoTrasIngreso } from '../destino-tras-ingreso';
 import { GoogleAuthService } from '../services/google-auth.service';
 
 /**
@@ -75,7 +76,8 @@ export class Login implements AfterViewInit {
             'exito'
           );
 
-          this.router.navigateByUrl('/comprobar-entorno');
+          void this.router.navigateByUrl(destinoTrasIngreso(this.route.snapshot.queryParamMap.get('returnUrl')),
+            { replaceUrl: true });
         },
 
         error: (error: HttpErrorResponse) => {
@@ -97,7 +99,7 @@ export class Login implements AfterViewInit {
         'advertencia'
       );
 
-      this.router.navigateByUrl('/registro');
+      void this.router.navigate(['/registro'], { queryParamsHandling: 'preserve' });
       return;
     }
 
