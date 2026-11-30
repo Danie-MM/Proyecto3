@@ -2,6 +2,7 @@
 package cr.petmatchcr.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -103,7 +104,7 @@ public class JwtService {
             String idSesion = datosToken.getId();
             String email = datosToken.getSubject();
 
-            if (idSesion == null || email == null) {
+            if (idSesion == null || idSesion.isBlank() || email == null || email.isBlank()) {
                 return false;
             }
 
@@ -125,8 +126,8 @@ public class JwtService {
         String idSesion = datosToken.getId();
         String email = datosToken.getSubject();
 
-        if (idSesion == null || email == null) {
-            throw new IllegalArgumentException("La sesión no es válida.");
+        if (idSesion == null || idSesion.isBlank() || email == null || email.isBlank()) {
+            throw new JwtException("La sesión no es válida.");
         }
 
         sesionService.revocar(idSesion, email);

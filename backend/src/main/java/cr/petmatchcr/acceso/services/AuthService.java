@@ -3,6 +3,11 @@
 package cr.petmatchcr.acceso.services;
 
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import cr.petmatchcr.acceso.api.AuditoriaApi;
+import cr.petmatchcr.acceso.dto.EventoAuditoriaRequest;
+import cr.petmatchcr.acceso.entities.TipoActor;
+import cr.petmatchcr.acceso.entities.ResultadoAuditoria;
+import java.util.UUID;
 import cr.petmatchcr.acceso.dto.LoginRequest;
 import cr.petmatchcr.acceso.dto.RegistroRequest;
 import cr.petmatchcr.acceso.dto.RegistroResponse;
@@ -40,13 +45,16 @@ public class AuthService {
     private static final Pattern PATRON_NOMBRE =
             Pattern.compile("^[\\p{L}]+(?: [\\p{L}]+)*$");
 
+    private final AuditoriaApi auditoria;
     private final UsuarioRepository usuarioRepository;
     private final JwtService jwtService;
     private final GoogleTokenVerifierService googleTokenVerifierService;
 
     public AuthService(UsuarioRepository usuarioRepository,
                        JwtService jwtService,
-                       GoogleTokenVerifierService googleTokenVerifierService) {
+                       GoogleTokenVerifierService googleTokenVerifierService,
+                       AuditoriaApi auditoria) {
+        this.auditoria = auditoria;
         this.usuarioRepository = usuarioRepository;
         this.jwtService = jwtService;
         this.googleTokenVerifierService = googleTokenVerifierService;
@@ -125,11 +133,13 @@ public class AuthService {
         nuevoUsuario.setRol(rolUsuario);
         nuevoUsuario.setActivo(true);
 
-        nuevoUsuario = usuarioRepository.save(nuevoUsuario);
+        nuevoUsuario = usuarioRepository.saveAndFlush(nuevoUsuario);
 
         log.info("Usuario registrado: {} con rol {}", email, rolUsuario);
 
-        return ResponseEntity.ok(crearRespuesta(nuevoUsuario));
+        RegistroResponse respuesta = crearRespuesta(nuevoUsuario);
+        registrarAuditoria(nuevoUsuario, "REGISTRO_USUARIO", "Usuario registrado.");
+        return ResponseEntity.ok(respuesta);
     }
 
     /**
@@ -139,6 +149,7 @@ public class AuthService {
      * recibe Token de Google del usuario.
      * Devuelve datos del usuario y token JWT.
      */
+    @Transactional
     public ResponseEntity<?> iniciarSesion(LoginRequest request) {
 
         GoogleIdToken.Payload datosGoogle;
@@ -177,7 +188,9 @@ public class AuthService {
 
         log.info("Inicio de sesión: {}", usuario.getEmail());
 
-        return ResponseEntity.ok(crearRespuesta(usuario));
+        RegistroResponse respuesta = crearRespuesta(usuario);
+        registrarAuditoria(usuario, "LOGIN_EXITOSO", "Inicio de sesion correcto.");
+        return ResponseEntity.ok(respuesta);
     }
 
     /**
@@ -221,12 +234,28 @@ public class AuthService {
             usuario.setFechaDesactivacion(null);
             usuario.setFechaReactivacion(LocalDateTime.now());
 
-            usuario = usuarioRepository.save(usuario);
+            usuario = usuarioRepository.saveAndFlush(usuario);
+            registrarAuditoria(usuario, "CUENTA_REACTIVADA", "Cuenta reactivada.");
 
             log.info("Cuenta reactivada: {}", usuario.getEmail());
         }
 
         return ResponseEntity.ok(crearRespuesta(usuario));
+    }
+
+    /**
+     * Registra una operacion de autenticacion.
+     * @param usuario Usuario que realiza la operacion.
+     * @param tipoEvento Tipo de evento registrado.
+     * @param resumen Descripcion de la operacion.
+     */
+    private void registrarAuditoria(Usuario usuario, String tipoEvento, String resumen) {
+        EventoAuditoriaRequest evento = new EventoAuditoriaRequest(
+                usuario.getIdPublico(), TipoActor.USUARIO, tipoEvento,
+                "USUARIO", usuario.getIdPublico(), ResultadoAuditoria.EXITO,
+                UUID.randomUUID(), resumen);
+
+        auditoria.registrarEventoSensible(evento);
     }
 
     private boolean esCorreoVerificado(GoogleIdToken.Payload datosGoogle) {

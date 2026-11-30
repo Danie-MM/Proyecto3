@@ -1,6 +1,12 @@
 
 package cr.petmatchcr.security;
 
+import cr.petmatchcr.acceso.api.AuditoriaApi;
+import cr.petmatchcr.acceso.dto.EventoAuditoriaRequest;
+import cr.petmatchcr.acceso.entities.TipoActor;
+import cr.petmatchcr.acceso.entities.ResultadoAuditoria;
+import cr.petmatchcr.acceso.repositories.UsuarioRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +27,12 @@ public class SesionService {
     private static final long TIEMPO_INACTIVIDAD = 30 * 60;
 
     private final JdbcTemplate jdbc;
+    private final AuditoriaApi auditoria;
+    private final UsuarioRepository usuarios;
 
-    public SesionService(JdbcTemplate jdbc) {
+    public SesionService(JdbcTemplate jdbc, AuditoriaApi auditoria, UsuarioRepository usuarios) {
+        this.auditoria = auditoria;
+        this.usuarios = usuarios;
         this.jdbc = jdbc;
     }
 
@@ -83,14 +93,29 @@ public class SesionService {
     /**
      * Desactiva la sesión cuando el usuario cierra sesión.
      */
+    @Transactional
     public void revocar(String id, String email) {
 
         String sql = """
                 UPDATE sesiones_acceso
                 SET revocada = TRUE
                 WHERE id = ? AND email = ?
+                  AND revocada = FALSE
                 """;
 
-        jdbc.update(sql, id, email);
+        int filasActualizadas = jdbc.update(sql, id, email);
+
+        if (filasActualizadas == 1) {
+            var usuario = usuarios.findByEmail(email)
+                    .orElseThrow(() -> new IllegalStateException("Usuario no encontrado."));
+
+            EventoAuditoriaRequest evento = new EventoAuditoriaRequest(
+                    usuario.getIdPublico(), TipoActor.USUARIO,
+                    "CIERRE_SESION", "USUARIO", usuario.getIdPublico(),
+                    ResultadoAuditoria.EXITO, UUID.randomUUID(),
+                    "Sesion cerrada correctamente.");
+
+            auditoria.registrarEventoSensible(evento);
+        }
     }
 }

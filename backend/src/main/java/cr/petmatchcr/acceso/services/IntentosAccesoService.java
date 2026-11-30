@@ -1,6 +1,12 @@
 
 package cr.petmatchcr.security;
 
+import cr.petmatchcr.acceso.api.AuditoriaApi;
+import cr.petmatchcr.acceso.dto.EventoAuditoriaRequest;
+import cr.petmatchcr.acceso.entities.TipoActor;
+import cr.petmatchcr.acceso.entities.ResultadoAuditoria;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +27,10 @@ public class IntentosAccesoService {
     private static final long TIEMPO_BLOQUEO = 15 * 60;
 
     private final JdbcTemplate jdbc;
+    private final AuditoriaApi auditoria;
 
-    public IntentosAccesoService(JdbcTemplate jdbc) {
+    public IntentosAccesoService(JdbcTemplate jdbc, AuditoriaApi auditoria) {
+        this.auditoria = auditoria;
         this.jdbc = jdbc;
     }
 
@@ -78,9 +86,12 @@ public class IntentosAccesoService {
                         THEN CAST(? AS TIMESTAMPTZ)
                         ELSE NULL
                     END
+                WHERE intentos_acceso.bloqueado_hasta IS NULL
+                   OR intentos_acceso.bloqueado_hasta <= CURRENT_TIMESTAMP
+                RETURNING intentos
                 """;
 
-        jdbc.update(sql,
+        Integer cantidad = jdbc.query(sql, rs -> rs.next() ? rs.getInt("intentos") : null,
                 origen,
                 Timestamp.from(ahora),
                 Timestamp.from(inicioVentana),
@@ -89,6 +100,13 @@ public class IntentosAccesoService {
                 Timestamp.from(inicioVentana),
                 MAX_INTENTOS,
                 Timestamp.from(finBloqueo));
+
+        UUID trazaId = UUID.randomUUID();
+        registrarAuditoria("LOGIN_FALLIDO", "Intento de acceso rechazado.", trazaId);
+
+        if (cantidad != null && cantidad == MAX_INTENTOS) {
+            registrarAuditoria("ACCESO_BLOQUEADO", "Acceso bloqueado temporalmente.", trazaId);
+        }
     }
 
     /**
@@ -99,5 +117,20 @@ public class IntentosAccesoService {
         String sql = "DELETE FROM intentos_acceso WHERE origen = ?";
 
         jdbc.update(sql, origen);
+    }
+
+    /**
+     * Registra los eventos de acceso rechazado.
+     * @param tipoEvento Tipo de evento.
+     * @param resumen Descripcion del evento.
+     * @param trazaId Identificador de la operacion.
+     */
+    private void registrarAuditoria(String tipoEvento, String resumen, UUID trazaId) {
+        EventoAuditoriaRequest evento = new EventoAuditoriaRequest(
+                null, TipoActor.ANONIMO, tipoEvento,
+                "ACCESO", null, ResultadoAuditoria.RECHAZADO,
+                trazaId, resumen);
+
+        auditoria.registrarEventoSensible(evento);
     }
 }

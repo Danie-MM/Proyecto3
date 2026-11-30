@@ -3,6 +3,7 @@ package cr.petmatchcr.acceso.controllers;
 import cr.petmatchcr.acceso.dto.LoginRequest;
 import cr.petmatchcr.acceso.dto.RegistroRequest;
 import cr.petmatchcr.acceso.services.AuthService;
+import io.jsonwebtoken.JwtException;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -80,14 +81,14 @@ public class AuthController {
     public ResponseEntity<Void> cerrarSesion(HttpServletRequest request) {
         String header = request.getHeader("Authorization");
 
-        if (header == null || !header.startsWith("Bearer ")) {
+        if (header == null || !header.startsWith("Bearer ") || header.substring(7).isBlank()) {
             return ResponseEntity.status(401).build();
         }
 
         try {
             jwtService.revocar(header.substring(7));
             return ResponseEntity.noContent().build();
-        } catch (Exception e) {
+        } catch (JwtException e) {
             return ResponseEntity.status(401).build();
         }
     }
