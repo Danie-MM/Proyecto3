@@ -1,4 +1,4 @@
-﻿import { Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -33,6 +33,10 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
 
             <a routerLink="/comprobar-entorno" routerLinkActive="actual"
                ariaCurrentWhenActive="page">Entorno</a>
+            @if (auth.obtenerToken() && auth.hasRole('ADMINISTRADOR')) {
+              <a routerLink="/auditoria" routerLinkActive="actual"
+                 ariaCurrentWhenActive="page">Auditoría</a>
+            }
           </nav>
 
           @if (auth.obtenerToken()) {
@@ -81,7 +85,7 @@ export class AppComponent {
   readonly mostrarNavegacion = toSignal(this.router.events.pipe(
     filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
     map(evento =>
-      /^\/(mascotas|organizaciones|catalogo|mi-ubicacion|comprobar-entorno)(?:$|[/?#;])/
+      /^\/(mascotas|organizaciones|catalogo|mi-ubicacion|comprobar-entorno|auditoria)(?:$|[/?#;])/
         .test(evento.urlAfterRedirects)
     ),
   ), { initialValue: false });
