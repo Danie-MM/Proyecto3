@@ -12,13 +12,13 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
     @if (mostrarNavegacion()) {
       <header class="cabecera">
         <div class="barra">
-          <a class="marca" routerLink="/mascotas">
+          <a class="marca" routerLink="/catalogo">
             <span class="huella" aria-hidden="true"></span>PetMatchCR
           </a>
 
           <nav aria-label="Secciones de PetMatchCR">
-            <a routerLink="/mascotas" routerLinkActive="actual"
-               ariaCurrentWhenActive="page">Mis mascotas</a>
+            @if (auth.usuarioEnSesion()) { <a routerLink="/mascotas" routerLinkActive="actual"
+               ariaCurrentWhenActive="page">Mis mascotas</a> }
 
             @if (auth.usuarioEnSesion()) {
               <a routerLink="/organizaciones" routerLinkActive="actual"
@@ -28,14 +28,17 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
             <a routerLink="/catalogo" routerLinkActive="actual"
                ariaCurrentWhenActive="page">Catálogo</a>
 
-            <a routerLink="/mi-ubicacion" routerLinkActive="actual"
+            @if (auth.usuarioEnSesion()) { <a routerLink="/mi-ubicacion" routerLinkActive="actual"
                ariaCurrentWhenActive="page">Mi ubicación</a>
 
             <a routerLink="/comprobar-entorno" routerLinkActive="actual"
-               ariaCurrentWhenActive="page">Entorno</a>
+               ariaCurrentWhenActive="page">Entorno</a> }
             @if (auth.obtenerToken() && auth.hasRole('ADMINISTRADOR')) {
               <a routerLink="/auditoria" routerLinkActive="actual"
                  ariaCurrentWhenActive="page">Auditoría</a>
+            }
+            @if (auth.usuarioEnSesion()) {
+              <a routerLink="/solicitudes-refugio" routerLinkActive="actual">Solicitudes de refugio</a>
             }
           </nav>
 
@@ -44,8 +47,8 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
                     [disabled]="cerrandoSesion" (click)="cerrarSesion()">Cerrar sesión</button>
           } @else {
             <a class="cuenta" routerLink="/login"
-               [queryParams]="{ returnUrl: router.url }">
-              Ingresar con Google
+               [queryParams]="{ returnUrl: router.url.startsWith('/login') || router.url.startsWith('/registro') ? '/catalogo' : router.url }">
+              Iniciar sesión
             </a>
           }
         </div>
@@ -91,7 +94,7 @@ export class AppComponent {
   readonly mostrarNavegacion = toSignal(this.router.events.pipe(
     filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
     map(evento =>
-      /^\/(mascotas|organizaciones|catalogo|mi-ubicacion|comprobar-entorno|auditoria)(?:$|[/?#;])/
+      /^\/(login|registro|mascotas|organizaciones|catalogo|mi-ubicacion|comprobar-entorno|auditoria|solicitudes-refugio)(?:$|[/?#;])/
         .test(evento.urlAfterRedirects)
     ),
   ), { initialValue: false });

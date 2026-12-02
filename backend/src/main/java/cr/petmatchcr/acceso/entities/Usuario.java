@@ -36,6 +36,15 @@ public class Usuario {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "contrasena_hash")
+    private String contrasenaHash;
+
+    @Column(name = "estado_solicitud_refugio")
+    private String estadoSolicitudRefugio;
+
+
+
     @Column(name = "fecha_nacimiento")
     private LocalDate fechaNacimiento;
 

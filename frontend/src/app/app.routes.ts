@@ -11,6 +11,8 @@ import { entradaMascotasGuard, entradaModulosGuard } from './features/mascotas/e
 import { CatalogoComponent } from './features/adopciones/catalogo/catalogo/catalogo.component';
 
 export const routes: Routes = [
+  { path: 'solicitudes-refugio', canActivate: [authGuard], loadComponent: () => import('./features/acceso/solicitudes-refugio/solicitudes-refugio.component').then(m => m.SolicitudesRefugioComponent) },
+
   {
     path: 'login',
     component: Login,

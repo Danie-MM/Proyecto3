@@ -77,6 +77,33 @@ public class AuthController {
         return authService.reactivar(datosReactivacion);
     }
 
+    /**
+     * Registro mediante correo y contrasena.
+     */
+    @PostMapping("/registro-local")
+    public ResponseEntity<?> registrarLocal(@Valid @RequestBody cr.petmatchcr.acceso.dto.RegistroLocalRequest datos) {
+        return authService.registrarLocal(datos);
+    }
+
+    /**
+     * Inicio de sesion con control de intentos.
+     */
+    @PostMapping("/login-local")
+    public ResponseEntity<?> iniciarSesionLocal(@Valid @RequestBody cr.petmatchcr.acceso.dto.LoginLocalRequest datos, HttpServletRequest request) {
+        String origen = request.getRemoteAddr();
+        if (intentos.bloqueado(origen)) {
+            return ResponseEntity.status(429).body(java.util.Map.of("error", "Demasiados intentos. Intente mas tarde."));
+        }
+
+        ResponseEntity<?> resultado = authService.iniciarSesionLocal(datos);
+        if (resultado.getStatusCode().is2xxSuccessful()) {
+            intentos.exito(origen);
+        } else if (resultado.getStatusCode().value() == 401 || resultado.getStatusCode().value() == 403) {
+            intentos.fallo(origen);
+        }
+        return resultado;
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<Void> cerrarSesion(HttpServletRequest request) {
         String header = request.getHeader("Authorization");

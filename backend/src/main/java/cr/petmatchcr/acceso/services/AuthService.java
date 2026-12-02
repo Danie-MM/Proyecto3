@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
@@ -45,6 +46,7 @@ public class AuthService {
     private static final Pattern PATRON_NOMBRE =
             Pattern.compile("^[\\p{L}]+(?: [\\p{L}]+)*$");
 
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final AuditoriaApi auditoria;
     private final UsuarioRepository usuarioRepository;
     private final JwtService jwtService;
@@ -108,8 +110,8 @@ public class AuthService {
             return crearRespuestaError(400, "El rol no es válido.");
         }
 
-        if (rolUsuario != RolUsuario.ADOPTANTE && rolUsuario != RolUsuario.REFUGIO) {
-            return crearRespuestaError(400, "El rol  no tiene permisos para autoregistro.");
+        if (rolUsuario != RolUsuario.ADOPTANTE) {
+            return crearRespuestaError(400, "El registro como refugio requiere aprobacion administrativa.");
         }
 
         Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(email);
@@ -178,6 +180,10 @@ public class AuthService {
 
         Usuario usuario = usuarioEncontrado.get();
 
+        if (usuario.getContrasenaHash() != null) {
+            return crearRespuestaError(401, "Esta cuenta utiliza contrasena.");
+        }
+
         if (!usuario.isActivo()) {
             return ResponseEntity.status(403).body(Map.of(
                     "error", "La cuenta esta desactivada.",
@@ -229,6 +235,10 @@ public class AuthService {
 
         Usuario usuario = usuarioEncontrado.get();
 
+        if (usuario.getContrasenaHash() != null) {
+            return crearRespuestaError(401, "Esta cuenta utiliza contrasena.");
+        }
+
         if (!usuario.isActivo()) {
             usuario.setActivo(true);
             usuario.setFechaDesactivacion(null);
@@ -256,6 +266,65 @@ public class AuthService {
                 UUID.randomUUID(), resumen);
 
         auditoria.registrarEventoSensible(evento);
+    }
+
+    /**
+     * Registra un usuario mediante correo y contrasena.
+     */
+    @Transactional
+    public ResponseEntity<?> registrarLocal(cr.petmatchcr.acceso.dto.RegistroLocalRequest request) {
+        String email = request.email().trim().toLowerCase(java.util.Locale.ROOT);
+        String nombre = request.nombreCompleto().trim();
+
+        if (!PATRON_NOMBRE.matcher(nombre).matches()) {
+            return crearRespuestaError(400, "El nombre no es valido.");
+        }
+
+        if (request.contrasena().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return crearRespuestaError(400, "La contrasena es demasiado larga.");
+        }
+
+        if (usuarioRepository.findByEmailIgnoreCase(email).isPresent()) {
+            return crearRespuestaError(409, "El correo ya se encuentra registrado.");
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setNombreCompleto(nombre);
+        usuario.setEmail(email);
+        usuario.setFechaNacimiento(request.fechaNacimiento());
+        usuario.setRol(RolUsuario.ADOPTANTE);
+        usuario.setContrasenaHash(passwordEncoder.encode(request.contrasena()));
+        usuario.setActivo(true);
+        usuario = usuarioRepository.saveAndFlush(usuario);
+
+        RegistroResponse respuesta = crearRespuesta(usuario);
+        registrarAuditoria(usuario, "REGISTRO_USUARIO", "Usuario registrado.");
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /**
+     * Inicia sesion mediante correo y contrasena.
+     */
+    @Transactional
+    public ResponseEntity<?> iniciarSesionLocal(cr.petmatchcr.acceso.dto.LoginLocalRequest request) {
+        if (request.contrasena().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return crearRespuestaError(401, "Credenciales incorrectas.");
+        }
+
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(request.email().trim()).orElse(null);
+
+        if (usuario == null || usuario.getContrasenaHash() == null
+                || !passwordEncoder.matches(request.contrasena(), usuario.getContrasenaHash())) {
+            return crearRespuestaError(401, "Credenciales incorrectas.");
+        }
+
+        if (!usuario.isActivo()) {
+            return crearRespuestaError(403, "La cuenta esta desactivada.");
+        }
+
+        RegistroResponse respuesta = crearRespuesta(usuario);
+        registrarAuditoria(usuario, "LOGIN_EXITOSO", "Inicio de sesion correcto.");
+        return ResponseEntity.ok(respuesta);
     }
 
     private boolean esCorreoVerificado(GoogleIdToken.Payload datosGoogle) {
