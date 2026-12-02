@@ -1,4 +1,4 @@
-﻿import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
@@ -7,7 +7,7 @@ import { AuthService } from './services/auth.service';
 import { urlIngreso } from './destino-tras-ingreso';
 
 /**
- * @author Gabriel Barquero González
+ * @author Daniela Morales
  * @version 1.0
  * @description Encargado de agregar el token JWT a las solicitudes
  * autenticadas y cerrar la sesión cuando el token no es válido.
