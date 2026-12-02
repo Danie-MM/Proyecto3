@@ -2,6 +2,7 @@ package cr.petmatchcr.acceso.repositories;
 
 import cr.petmatchcr.acceso.entities.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,4 +33,11 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
      */
 
     Optional<Usuario> findByIdPublico(UUID idPublico);
+
+    /**
+     * Busca usuarios activos por su nombre.
+     * @param nombre Nombre del usuario.
+     * @return Lista de usuarios encontrados.
+     */
+    List<Usuario> findTop20ByNombreCompletoContainingIgnoreCaseAndActivoTrueOrderByNombreCompletoAsc(String nombre);
 }

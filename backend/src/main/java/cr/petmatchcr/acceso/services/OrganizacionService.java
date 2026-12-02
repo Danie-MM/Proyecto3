@@ -5,6 +5,7 @@ import cr.petmatchcr.acceso.api.AuditoriaApi;
 import cr.petmatchcr.acceso.dto.EventoAuditoriaRequest;
 import cr.petmatchcr.acceso.dto.OrganizacionResponse;
 import cr.petmatchcr.acceso.dto.OrganizacionMiembroResponse;
+import cr.petmatchcr.acceso.dto.UsuarioSeleccionResponse;
 import cr.petmatchcr.acceso.entities.*;
 import cr.petmatchcr.acceso.repositories.*;
 import lombok.RequiredArgsConstructor;
@@ -137,7 +138,7 @@ public class OrganizacionService {
      */
     @Transactional
     public void agregarMiembro(UUID organizacionId, UUID usuarioId,
-                               boolean administrador) {
+                               boolean administrador, String motivo) {
 
         Usuario actor = usuarioActual();
         Organizacion organizacion = verificarPermiso(organizacionId);
@@ -154,6 +155,11 @@ public class OrganizacionService {
         boolean nuevo = miembro.getId() == null;
         boolean estabaActivo = !nuevo && miembro.isActivo();
         boolean teniaPermiso = estabaActivo && miembro.isPuedeAdministrar();
+        String motivoRevocacion = null;
+
+        if (teniaPermiso && !administrador) {
+            motivoRevocacion = validarMotivo(motivo);
+        }
 
         if (miembro.isActivo() && miembro.isPuedeAdministrar() && !administrador) {
             verificarAdministradores(organizacionId);
@@ -182,7 +188,7 @@ public class OrganizacionService {
                     "PERMISO_OTORGADO", trazaId, resumen);
         } else if (!administrador && teniaPermiso) {
             registrarAuditoria(actor, organizacionId,
-                    "PERMISO_REVOCADO", trazaId, resumen);
+                    "PERMISO_REVOCADO", trazaId, resumen + ". Motivo: " + motivoRevocacion);
         }
     }
 
@@ -191,7 +197,7 @@ public class OrganizacionService {
      */
     @Transactional
     public void cambiarPermiso(UUID organizacionId, UUID usuarioId,
-                               boolean administrador) {
+                               boolean administrador, String motivo) {
 
         Usuario actor = usuarioActual();
         verificarPermiso(organizacionId);
@@ -211,6 +217,11 @@ public class OrganizacionService {
         }
 
         boolean permisoAnterior = miembro.isPuedeAdministrar();
+        String resumen = "Miembro: " + usuario.getIdPublico();
+
+        if (permisoAnterior && !administrador) {
+            resumen += ". Motivo: " + validarMotivo(motivo);
+        }
 
         miembro.setPuedeAdministrar(administrador);
         miembros.saveAndFlush(miembro);
@@ -220,7 +231,7 @@ public class OrganizacionService {
                     ? "PERMISO_OTORGADO" : "PERMISO_REVOCADO";
 
             registrarAuditoria(actor, organizacionId, tipoEvento,
-                    UUID.randomUUID(), "Miembro: " + usuario.getIdPublico());
+                    UUID.randomUUID(), resumen);
         }
     }
 
@@ -228,7 +239,7 @@ public class OrganizacionService {
      * Desactiva a un miembro de la organización.
      */
     @Transactional
-    public void quitarMiembro(UUID organizacionId, UUID usuarioId) {
+    public void quitarMiembro(UUID organizacionId, UUID usuarioId, String motivo) {
         Usuario actor = usuarioActual();
         verificarPermiso(organizacionId);
 
@@ -247,6 +258,11 @@ public class OrganizacionService {
         }
 
         boolean teniaPermiso = miembro.isPuedeAdministrar();
+        String motivoRevocacion = null;
+
+        if (teniaPermiso) {
+            motivoRevocacion = validarMotivo(motivo);
+        }
 
         miembro.setActivo(false);
         miembro.setPuedeAdministrar(false);
@@ -260,7 +276,7 @@ public class OrganizacionService {
 
         if (teniaPermiso) {
             registrarAuditoria(actor, organizacionId,
-                    "PERMISO_REVOCADO", trazaId, resumen);
+                    "PERMISO_REVOCADO", trazaId, resumen + ". Motivo: " + motivoRevocacion);
         }
     }
 
@@ -353,6 +369,52 @@ public class OrganizacionService {
                 .toList();
     }
 
+
+    /**
+     * Busca usuarios activos para agregar a una organización.
+     * @param organizacionId Identificador de la organización.
+     * @param nombre Nombre del usuario.
+     * @return Lista de usuarios encontrados.
+     */
+    @Transactional
+    public List<UsuarioSeleccionResponse> buscarUsuarios(UUID organizacionId, String nombre) {
+        verificarPermiso(organizacionId);
+
+        if (nombre == null || nombre.trim().length() < 3 || nombre.trim().length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Ingresa entre 3 y 100 caracteres");
+        }
+
+        return usuarios
+                .findTop20ByNombreCompletoContainingIgnoreCaseAndActivoTrueOrderByNombreCompletoAsc(nombre.trim())
+                .stream()
+                .map(usuario -> new UsuarioSeleccionResponse(
+                        usuario.getIdPublico(),
+                        usuario.getNombreCompleto()))
+                .toList();
+    }
+
+    /**
+     * Valida el motivo de la revocación de un permiso.
+     * @param motivo Motivo indicado por el administrador.
+     * @return Motivo validado.
+     */
+    private String validarMotivo(String motivo) {
+        List<String> motivos = List.of(
+                "Cambio de responsabilidades",
+                "Fin de colaboración",
+                "Solicitud del miembro",
+                "Incumplimiento de políticas",
+                "Reorganización administrativa");
+
+        if (motivo == null || !motivos.contains(motivo)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Debe seleccionar un motivo válido");
+        }
+
+        return motivo;
+    }
 
     /**
      * Registra los cambios realizados en una organizacion.

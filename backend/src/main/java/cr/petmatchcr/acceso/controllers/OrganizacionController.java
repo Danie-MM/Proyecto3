@@ -3,6 +3,7 @@ package cr.petmatchcr.acceso.controllers;
 import cr.petmatchcr.acceso.dto.OrganizacionRequest;
 import cr.petmatchcr.acceso.dto.OrganizacionResponse;
 import cr.petmatchcr.acceso.dto.OrganizacionMiembroResponse;
+import cr.petmatchcr.acceso.dto.UsuarioSeleccionResponse;
 import cr.petmatchcr.acceso.dto.OrganizacionMiembroRequest;
 import cr.petmatchcr.acceso.dto.OrganizacionPermisoRequest;
 import cr.petmatchcr.acceso.entities.Organizacion;
@@ -61,7 +62,8 @@ public class OrganizacionController {
         organizacionService.agregarMiembro(
                 id,
                 datos.usuarioId(),
-                datos.administrador()
+                datos.administrador(),
+                datos.motivo()
         );
 
         return ResponseEntity.noContent().build();
@@ -79,7 +81,8 @@ public class OrganizacionController {
         organizacionService.cambiarPermiso(
                 id,
                 usuarioId,
-                datos.administrador()
+                datos.administrador(),
+                datos.motivo()
         );
 
         return ResponseEntity.noContent().build();
@@ -91,9 +94,11 @@ public class OrganizacionController {
     @DeleteMapping("/{id}/miembros/{usuarioId}")
     public ResponseEntity<Void> quitarMiembro(
             @PathVariable UUID id,
-            @PathVariable UUID usuarioId) {
+            @PathVariable UUID usuarioId,
+            @RequestBody(required = false) Map<String, String> datos) {
 
-        organizacionService.quitarMiembro(id, usuarioId);
+        String motivo = datos == null ? null : datos.get("motivo");
+        organizacionService.quitarMiembro(id, usuarioId, motivo);
 
         return ResponseEntity.noContent().build();
     }
@@ -120,5 +125,18 @@ public class OrganizacionController {
     @GetMapping("/{id}/miembros")
     public List<OrganizacionMiembroResponse> listarMiembros(@PathVariable UUID id) {
         return organizacionService.listarMiembros(id);
+    }
+
+    /**
+     * Busca usuarios activos para agregar a una organización.
+     * @param id Identificador de la organización.
+     * @param nombre Nombre del usuario.
+     * @return Lista de usuarios encontrados.
+     */
+    @GetMapping("/{id}/usuarios")
+    public List<UsuarioSeleccionResponse> buscarUsuarios(
+            @PathVariable UUID id,
+            @RequestParam String nombre) {
+        return organizacionService.buscarUsuarios(id, nombre);
     }
 }
