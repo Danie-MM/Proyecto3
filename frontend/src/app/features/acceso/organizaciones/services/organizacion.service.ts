@@ -7,11 +7,12 @@ import {
   OrganizacionRequest,
   OrganizacionMiembro,
   OrganizacionMiembroRequest,
-  OrganizacionPermisoRequest
+  OrganizacionPermisoRequest,
+  UsuarioSeleccion
 } from '../models/organizacion';
 
 /**
- * @author Gabriel Barquero González
+ * @author Daniela Morales
  * @version 1.0
  * @description Servicio encargado de las organizaciones y sus miembros.
  */
@@ -51,8 +52,19 @@ export class OrganizacionService {
     return this.escrituras.enviar<void>('PUT', ruta, datos);
   }
 
-  quitarMiembro(id: string, usuarioId: string) {
+  quitarMiembro(id: string, usuarioId: string, motivo?: string) {
     const ruta = `${this.baseUrl}/${id}/miembros/${usuarioId}`;
-    return this.escrituras.enviar<void>('DELETE', ruta);
+    return this.escrituras.enviar<void>('DELETE', ruta, { motivo });
+  }
+
+  /**
+   * Busca usuarios activos por su nombre.
+   * @param id Identificador de la organización.
+   * @param nombre Nombre del usuario.
+   */
+  buscarUsuarios(id: string, nombre: string) {
+    return this.http.get<UsuarioSeleccion[]>(`${this.baseUrl}/${id}/usuarios`, {
+      params: { nombre }
+    }).pipe(timeout(15000));
   }
 }

@@ -6,7 +6,7 @@ import { OrganizacionService } from '../services/organizacion.service';
 import { Organizacion } from '../models/organizacion';
 
 /**
- * @author Gabriel Barquero González
+ * @author Daniela Morales
  * @version 1.0
  * @description Registro y consulta de organizaciones.
  */

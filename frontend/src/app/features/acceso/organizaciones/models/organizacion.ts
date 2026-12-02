@@ -1,5 +1,5 @@
 /**
- * @author Gabriel Barquero González
+ * @author Daniela Morales
  * @version 1.0
  * @description Información de las organizaciones y sus miembros.
  */
@@ -24,8 +24,18 @@ export interface OrganizacionMiembro {
 export interface OrganizacionMiembroRequest {
   usuarioId: string;
   administrador: boolean;
+  motivo?: string;
 }
 
 export interface OrganizacionPermisoRequest {
   administrador: boolean;
+  motivo?: string;
+}
+
+/**
+ * Datos del usuario para agregar a una organización.
+ */
+export interface UsuarioSeleccion {
+  usuarioId: string;
+  nombreCompleto: string;
 }
