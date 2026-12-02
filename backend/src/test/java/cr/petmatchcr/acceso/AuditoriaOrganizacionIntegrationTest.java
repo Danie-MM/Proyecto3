@@ -98,6 +98,12 @@ class AuditoriaOrganizacionIntegrationTest {
 
         cambiarPermiso(id, creador, miembro, false);
 
+        String resumen = jdbc.queryForObject(
+                "SELECT resumen_seguro FROM evento_auditoria WHERE recurso_id = ? AND tipo_evento = 'PERMISO_REVOCADO' AND actor_usuario_id = ? AND creado_en IS NOT NULL",
+                String.class, UUID.fromString(id), creador.getIdPublico());
+
+        assertThat(resumen).contains("Cambio de responsabilidades");
+
         assertThat(contarEventos(id, "PERMISO_REVOCADO")).isEqualTo(1);
     }
 
@@ -111,7 +117,9 @@ class AuditoriaOrganizacionIntegrationTest {
 
         http.perform(delete(ruta + "/" + id + "/miembros/"
                 + miembro.getIdPublico()).with(csrf())
-                .header("Authorization", token(creador)))
+                .header("Authorization", token(creador))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"motivo\":\"Cambio de responsabilidades\"}"))
                 .andExpect(status().isNoContent());
 
         assertThat(contarEventos(id, "MIEMBRO_DESACTIVADO")).isEqualTo(1);
@@ -154,6 +162,67 @@ class AuditoriaOrganizacionIntegrationTest {
         assertThat(contarEventos(id, "PERMISO_OTORGADO")).isEqualTo(1);
     }
 
+    @Test
+    void rechazarRevocacionSinMotivo() throws Exception {
+        Usuario creador = crearUsuario();
+        Usuario miembro = crearUsuario();
+        String id = crearOrganizacion(creador);
+
+        agregarMiembro(id, creador, miembro, true);
+
+        String rutaMiembro = ruta + "/" + id + "/miembros/" + miembro.getIdPublico();
+
+        http.perform(put(rutaMiembro + "/permiso").with(csrf())
+                .header("Authorization", token(creador))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"administrador\":false}"))
+                .andExpect(status().isBadRequest());
+
+        http.perform(delete(rutaMiembro).with(csrf())
+                .header("Authorization", token(creador)))
+                .andExpect(status().isBadRequest());
+
+        String cuerpo = "{\"usuarioId\":\"" + miembro.getIdPublico()
+                + "\",\"administrador\":false}";
+
+        http.perform(post(ruta + "/" + id + "/miembros").with(csrf())
+                .header("Authorization", token(creador))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo))
+                .andExpect(status().isBadRequest());
+
+        http.perform(get(ruta + "/" + id + "/miembros")
+                .header("Authorization", token(miembro)))
+                .andExpect(status().isOk());
+
+        assertThat(contarEventos(id, "PERMISO_REVOCADO")).isZero();
+    }
+
+    @Test
+    void rechazarMotivoInvalido() throws Exception {
+        Usuario creador = crearUsuario();
+        Usuario miembro = crearUsuario();
+        String id = crearOrganizacion(creador);
+
+        agregarMiembro(id, creador, miembro, true);
+
+        String permiso = ruta + "/" + id + "/miembros/" + miembro.getIdPublico() + "/permiso";
+
+        for (String motivo : new String[]{"", "   ", "a".repeat(251), "Motivo no autorizado"}) {
+            http.perform(put(permiso).with(csrf())
+                    .header("Authorization", token(creador))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"administrador\":false,\"motivo\":\"" + motivo + "\"}"))
+                    .andExpect(status().isBadRequest());
+        }
+
+        http.perform(get(ruta + "/" + id + "/miembros")
+                .header("Authorization", token(miembro)))
+                .andExpect(status().isOk());
+
+        assertThat(contarEventos(id, "PERMISO_REVOCADO")).isZero();
+    }
+
     private String crearOrganizacion(Usuario usuario) throws Exception {
         var respuesta = http.perform(post(ruta).with(csrf())
                 .header("Authorization", token(usuario))
@@ -184,7 +253,7 @@ class AuditoriaOrganizacionIntegrationTest {
                 + miembro.getIdPublico() + "/permiso").with(csrf())
                 .header("Authorization", token(creador))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"administrador\":" + administrador + "}"))
+                .content("{\"administrador\":" + administrador + (administrador ? "}" : ",\"motivo\":\"Cambio de responsabilidades\"}")))
                 .andExpect(status().isNoContent());
     }
 

@@ -188,7 +188,9 @@ class OrganizacionIntegrationTest {
 
         http.perform(delete(ruta + "/" + id + "/miembros/"
                 + creador.getIdPublico()).with(csrf())
-                .header("Authorization", token(creador)))
+                .header("Authorization", token(creador))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"motivo\":\"Cambio de responsabilidades\"}"))
                 .andExpect(status().isConflict());
     }
 
@@ -201,7 +203,7 @@ class OrganizacionIntegrationTest {
                 + creador.getIdPublico() + "/permiso").with(csrf())
                 .header("Authorization", token(creador))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"administrador\":false}"))
+                .content("{\"administrador\":false,\"motivo\":\"Cambio de responsabilidades\"}"))
                 .andExpect(status().isConflict());
     }
 
@@ -211,7 +213,7 @@ class OrganizacionIntegrationTest {
         String id = crearOrganizacion(creador);
 
         String cuerpo = "{\"usuarioId\":\"" + creador.getIdPublico()
-                + "\",\"administrador\":false}";
+                + "\",\"administrador\":false,\"motivo\":\"Cambio de responsabilidades\"}";
 
         http.perform(post(ruta + "/" + id + "/miembros").with(csrf())
                 .header("Authorization", token(creador))
@@ -289,15 +291,104 @@ class OrganizacionIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.organizaciones.length()").value(1));
 
+        http.perform(get(ruta + "/" + id + "/miembros")
+                .header("Authorization", jwtMiembro))
+                .andExpect(status().isOk());
+
         http.perform(put(permiso).with(csrf())
                 .header("Authorization", token(creador))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"administrador\":false}"))
+                .content("{\"administrador\":false,\"motivo\":\"Cambio de responsabilidades\"}"))
                 .andExpect(status().isNoContent());
 
         http.perform(get("/api/v1/mascotas/contexto")
                 .header("Authorization", jwtMiembro))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.organizaciones.length()").value(0));
+
+        http.perform(get(ruta + "/" + id + "/miembros")
+                .header("Authorization", jwtMiembro))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void buscarUsuarioActivo() throws Exception {
+        Usuario creador = crearUsuario(RolUsuario.REFUGIO);
+        Usuario miembro = crearUsuario(RolUsuario.ADOPTANTE);
+        String nombre = "Usuario " + UUID.randomUUID();
+        miembro.setNombreCompleto(nombre);
+        usuarios.saveAndFlush(miembro);
+        String id = crearOrganizacion(creador);
+
+        http.perform(get(ruta + "/" + id + "/usuarios")
+                .header("Authorization", token(creador))
+                .param("nombre", nombre))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].usuarioId").value(miembro.getIdPublico().toString()))
+                .andExpect(jsonPath("$[0].nombreCompleto").value(nombre))
+                .andExpect(jsonPath("$[0].email").doesNotExist());
+    }
+
+    @Test
+    void buscarUsuariosSinPermiso() throws Exception {
+        Usuario creador = crearUsuario(RolUsuario.REFUGIO);
+        Usuario externo = crearUsuario(RolUsuario.ADOPTANTE);
+        String id = crearOrganizacion(creador);
+
+        http.perform(get(ruta + "/" + id + "/usuarios")
+                .header("Authorization", token(externo))
+                .param("nombre", "Usuario"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void buscarUsuariosNombreInvalido() throws Exception {
+        Usuario creador = crearUsuario(RolUsuario.REFUGIO);
+        String id = crearOrganizacion(creador);
+
+        http.perform(get(ruta + "/" + id + "/usuarios")
+                .header("Authorization", token(creador))
+                .param("nombre", "AB"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void buscarUsuariosSinSesion() throws Exception {
+        Usuario creador = crearUsuario(RolUsuario.REFUGIO);
+        String id = crearOrganizacion(creador);
+
+        http.perform(get(ruta + "/" + id + "/usuarios")
+                .param("nombre", "Usuario"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void buscarUsuariosSinCoincidencias() throws Exception {
+        Usuario creador = crearUsuario(RolUsuario.REFUGIO);
+        String id = crearOrganizacion(creador);
+
+        http.perform(get(ruta + "/" + id + "/usuarios")
+                .header("Authorization", token(creador))
+                .param("nombre", UUID.randomUUID().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void excluirUsuariosInactivos() throws Exception {
+        Usuario creador = crearUsuario(RolUsuario.REFUGIO);
+        Usuario miembro = crearUsuario(RolUsuario.ADOPTANTE);
+        String nombre = "Usuario " + UUID.randomUUID();
+        miembro.setNombreCompleto(nombre);
+        miembro.setActivo(false);
+        usuarios.saveAndFlush(miembro);
+        String id = crearOrganizacion(creador);
+
+        http.perform(get(ruta + "/" + id + "/usuarios")
+                .header("Authorization", token(creador))
+                .param("nombre", nombre))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }

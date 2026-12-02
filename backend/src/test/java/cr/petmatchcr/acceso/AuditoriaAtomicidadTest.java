@@ -112,7 +112,7 @@ class AuditoriaAtomicidadTest {
         try {
             when(identidad.usuarioActual()).thenReturn(Optional.of(administrador.getIdPublico()));
             organizacionId = organizaciones.crear("Refugio de prueba").getId();
-            organizaciones.agregarMiembro(organizacionId, miembro.getIdPublico(), permisoInicial);
+            organizaciones.agregarMiembro(organizacionId, miembro.getIdPublico(), permisoInicial, null);
 
             assertThat(consultarPermiso(organizacionId, miembro)).isEqualTo(permisoInicial);
 
@@ -122,7 +122,7 @@ class AuditoriaAtomicidadTest {
 
             UUID id = organizacionId;
             assertThrows(DataAccessResourceFailureException.class,
-                    () -> organizaciones.cambiarPermiso(id, miembro.getIdPublico(), !permisoInicial));
+                    () -> organizaciones.cambiarPermiso(id, miembro.getIdPublico(), !permisoInicial, permisoInicial ? "Cambio de responsabilidades" : null));
 
             verify(repositorio).registrar(any());
             assertThat(consultarPermiso(id, miembro)).isEqualTo(permisoInicial);
