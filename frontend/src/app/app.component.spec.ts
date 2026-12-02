@@ -1,3 +1,4 @@
+import { of, Subject } from 'rxjs';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -9,14 +10,25 @@ class VistaPrueba {}
 
 describe('Menú común de módulos', () => {
   let token: string | null;
+  let solicitudesCierre: number;
+  let cierrePendiente: Subject<void> | null;
   const rutas = ['login', 'registro', 'mascotas', 'catalogo', 'mi-ubicacion', 'comprobar-entorno'];
   beforeEach(() => {
     token = null;
+    solicitudesCierre = 0;
+    cierrePendiente = null;
     TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
         provideRouter(rutas.map(path => ({ path, component: VistaPrueba }))),
-        { provide: AuthService, useValue: { obtenerToken: () => token, cerrarSesion: () => token = null } },
+        { provide: AuthService, useValue: { obtenerToken: () => token,
+          usuarioEnSesion: () => null,
+          hasRole: () => false,
+          cerrarSesionEnServidor: () => {
+            solicitudesCierre++;
+            return cierrePendiente ?? of(undefined);
+          },
+          cerrarSesion: () => token = null } },
       ],
     });
   });
@@ -52,8 +64,49 @@ describe('Menú común de módulos', () => {
     boton.click();
     await fixture.whenStable();
     fixture.detectChanges();
+    expect(solicitudesCierre).toBe(1);
     expect(token).toBeNull();
     expect(router.url).toBe('/login');
     expect(fixture.nativeElement.querySelector('nav')).toBeNull();
+  });
+
+  /** Comprueba que no se repita la solicitud de cierre. */
+  it('evita solicitudes duplicadas al cerrar sesion', async () => {
+    token = 'sesion-de-prueba';
+    cierrePendiente = new Subject<void>();
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.cerrarSesion();
+    fixture.componentInstance.cerrarSesion();
+    expect(solicitudesCierre).toBe(1);
+    expect(fixture.componentInstance.cerrandoSesion).toBe(true);
+    cierrePendiente.complete();
+    await fixture.whenStable();
+    expect(token).toBeNull();
+    expect(fixture.componentInstance.cerrandoSesion).toBe(false);
+  });
+
+  /** Comprueba el cierre local cuando falla el servidor. */
+  it('cierra la sesion local cuando falla el servidor', async () => {
+    token = 'sesion-de-prueba';
+    cierrePendiente = new Subject<void>();
+    const alertaOriginal = window.alert;
+    let aviso = '';
+    window.alert = mensaje => { aviso = String(mensaje); };
+    try {
+      const fixture = TestBed.createComponent(AppComponent);
+      const router = TestBed.inject(Router);
+      fixture.detectChanges();
+      fixture.componentInstance.cerrarSesion();
+      cierrePendiente.error(new Error('Servidor no disponible'));
+      await fixture.whenStable();
+      expect(solicitudesCierre).toBe(1);
+      expect(token).toBeNull();
+      expect(aviso).toContain('No se pudo confirmar');
+      expect(router.url).toBe('/login');
+      expect(fixture.componentInstance.cerrandoSesion).toBe(false);
+    } finally {
+      window.alert = alertaOriginal;
+    }
   });
 });

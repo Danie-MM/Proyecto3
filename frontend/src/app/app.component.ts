@@ -41,7 +41,7 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
 
           @if (auth.obtenerToken()) {
             <button class="cuenta" type="button"
-                    (click)="cerrarSesion()">Cerrar sesión</button>
+                    [disabled]="cerrandoSesion" (click)="cerrarSesion()">Cerrar sesión</button>
           } @else {
             <a class="cuenta" routerLink="/login"
                [queryParams]="{ returnUrl: router.url }">
@@ -77,8 +77,14 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
     }
   `]
 })
+/**
+ * @author Daniela Morales
+ * @version 1.0
+ * @description Componente principal de navegación y cierre de sesión.
+ */
 export class AppComponent {
   readonly auth = inject(AuthService);
+  cerrandoSesion = false;
   protected readonly router = inject(Router);
 
   // Muestra la navegación en las vistas de trabajo del sistema.
@@ -94,7 +100,22 @@ export class AppComponent {
    * Cierra la sesión y redirige al usuario al inicio de sesión.
    */
   cerrarSesion(): void {
+    if (this.cerrandoSesion) return;
+
+    this.cerrandoSesion = true;
+    this.auth.cerrarSesionEnServidor().subscribe({
+      complete: () => this.finalizarCierreSesion(),
+      error: () => {
+        alert('No se pudo confirmar el cierre de sesión en el servidor.');
+        this.finalizarCierreSesion();
+      }
+    });
+  }
+
+  /** Finaliza el cierre de sesión local. */
+  private finalizarCierreSesion(): void {
     this.auth.cerrarSesion();
+    this.cerrandoSesion = false;
     void this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }
