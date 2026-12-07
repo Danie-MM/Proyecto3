@@ -44,7 +44,22 @@ describe('CatalogoComponent', () => {
     expect(tarjetas[0].querySelector('img').getAttribute('src')).toBe(mascota.fotoUrl);
     expect(tarjetas[0].textContent).toContain('Sociable');
     expect(tarjetas[1].querySelector('img')).toBeNull();
+    const enlace = tarjetas[0].querySelector('a');
+    expect(enlace.getAttribute('href')).toBe('/catalogo/mascota-1');
+    expect(enlace.target).toBe('_blank');
+    expect(enlace.rel).toContain('noopener');
     http.expectNone(req => req.url === '/api/v1/mascotas');
+  });
+
+  it('retira la tarjeta cuando el refugio la ocultó en otra pestaña', () => {
+    http.expectOne(req => req.url === url).flush({ elementos: [mascota], pagina: 0, limite: 20, totalElementos: 1 });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.tarjeta-mascota')).not.toBeNull();
+    spyOnProperty(document, 'visibilityState', 'get').and.returnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    http.expectOne(req => req.url === url).flush({ elementos: [], pagina: 0, limite: 20, totalElementos: 0 });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.tarjeta-mascota')).toBeNull();
   });
 
   it('cancela la consulta anterior y conserva los filtros aplicados al paginar', () => {

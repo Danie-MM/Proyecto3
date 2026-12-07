@@ -32,8 +32,16 @@ public record CrearMascotaSolicitud(
         @NotEmpty(message = "Elegí al menos una etiqueta de comportamiento.")
         @UniqueElements(message = "Cada etiqueta de comportamiento debe aparecer una sola vez.")
         List<@NotNull(message = "Cada etiqueta debe tener un identificador.") UUID> comportamientoIds,
-        UUID organizacionId
+        UUID organizacionId,
+        @CodePointLength(max = 500, message = "La descripción puede tener hasta 500 caracteres.")
+        String descripcion
 ) {
+    public CrearMascotaSolicitud(String nombre, String especie, Integer edadEstimadaMeses,
+                                  String tamano, String energia, List<UUID> comportamientoIds,
+                                  UUID organizacionId) {
+        this(nombre, especie, edadEstimadaMeses, tamano, energia, comportamientoIds, organizacionId, null);
+    }
+
     // Conserva el constructor individual usado durante los primeros pasos de B-01.
     public CrearMascotaSolicitud(String nombre, String especie, Integer edadEstimadaMeses,
                                 String tamano, String energia, List<UUID> comportamientoIds) {
@@ -41,6 +49,7 @@ public record CrearMascotaSolicitud(
     }
 
     public CrearMascotaSolicitud {
+        if (descripcion != null) descripcion = descripcion.strip();
         if (nombre != null) {
             nombre = nombre.strip();
         }

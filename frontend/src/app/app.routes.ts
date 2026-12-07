@@ -25,8 +25,13 @@ export const routes: Routes = [
     canActivate: [entradaModulosGuard]
   },
   {
-    path: 'catalogo',
+    path: 'catalogo', title: 'Mascotas en adopción | PetMatchCR',
     component: CatalogoComponent
+  },
+  {
+    path: 'catalogo/:id', title: 'Ficha de adopción | PetMatchCR',
+    loadComponent: () => import('./features/mascotas/publicacion/ficha-publica.component')
+      .then(modulo => modulo.FichaPublicaComponent)
   },
   {
     path: 'mascotas',

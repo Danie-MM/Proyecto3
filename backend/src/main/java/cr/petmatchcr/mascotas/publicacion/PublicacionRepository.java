@@ -24,7 +24,12 @@ class PublicacionRepository {
 
     record Estado(int version, boolean activa, String disponibilidad, UUID organizacion) {}
     record Perfil(UUID id, String nombre, String especie, int edad, String tamano, String energia,
-                  UUID organizacion, boolean foto, List<MascotaPublicaRespuesta.Etiqueta> etiquetas) {}
+                  UUID organizacion, boolean foto, List<MascotaPublicaRespuesta.Etiqueta> etiquetas, String descripcion) {
+        Perfil(UUID id, String nombre, String especie, int edad, String tamano, String energia,
+               UUID organizacion, boolean foto, List<MascotaPublicaRespuesta.Etiqueta> etiquetas) {
+            this(id, nombre, especie, edad, tamano, energia, organizacion, foto, etiquetas, "");
+        }
+    }
     record Foto(byte[] bytes, String mime) {}
     record FotoPublica(UUID organizacion, Foto archivo) {}
     record Recibo(UUID mascota, int versionEsperada, byte[] huella, UUID archivo, String mime, Integer tamano) {}
@@ -43,7 +48,10 @@ class PublicacionRepository {
     }
 
     Optional<Perfil> publicable(UUID id) {
-        return jdbc.query("SELECT * FROM ret_id_mascota_publicable_pr(?)", this::leerPerfil, id).stream().findFirst();
+        return jdbc.query("""
+                SELECT p.*, m.descripcion FROM ret_id_mascota_publicable_pr(?) p
+                JOIN mascota m ON m.id = p.id
+                """, this::leerPerfil, id).stream().findFirst();
     }
 
     private Perfil leerPerfil(ResultSet r, int indice) throws SQLException {
@@ -55,7 +63,7 @@ class PublicacionRepository {
         }
         return new Perfil(r.getObject("id", UUID.class), r.getString("nombre"), r.getString("especie"),
                 r.getInt("edad_estimada_meses"), r.getString("tamano"), r.getString("energia"),
-                r.getObject("organizacion_id", UUID.class), r.getBoolean("foto"), etiquetas);
+                r.getObject("organizacion_id", UUID.class), r.getBoolean("foto"), etiquetas, r.getString("descripcion"));
     }
 
     List<UUID> organizacionesCandidatas() {
@@ -93,7 +101,8 @@ class PublicacionRepository {
         var args = parametrosCatalogo(f, organizaciones);
         args.add(limite);
         args.add((long) pagina * limite);
-        return jdbc.query("SELECT *" + CATALOGO + " ORDER BY lower(nombre),id LIMIT ? OFFSET ?",
+        return jdbc.query("SELECT p.*, m.descripcion" + CATALOGO
+                        + " p JOIN mascota m ON m.id = p.id ORDER BY lower(p.nombre), p.id LIMIT ? OFFSET ?",
                 this::leerPerfil, args.toArray());
     }
 

@@ -10,7 +10,7 @@ public record MascotaPrivadaRespuesta(
         UUID id, Instant creadoEn, int version, String nombre, String especie,
         int edadEstimadaMeses, String tamano, String energia, UUID responsableUsuarioId,
         UUID organizacionId, String disponibilidad, boolean activa, List<UUID> comportamientoIds,
-        List<Etiqueta> comportamientos, String fotoUrl
+        List<Etiqueta> comportamientos, String fotoUrl, String descripcion
 ) {
     public record Etiqueta(UUID id, String nombre) {}
 
@@ -21,6 +21,7 @@ public record MascotaPrivadaRespuesta(
                 mascota.getOrganizacionId(), mascota.getDisponibilidad(), mascota.isActiva(),
                 mascota.getComportamientoIds(), mascota.getComportamientos().stream()
                     .map(etiqueta -> new Etiqueta(etiqueta.id(), etiqueta.nombre())).toList(),
-                mascota.tieneFoto() ? "/api/v1/mascotas/" + mascota.getId() + "/foto" : null);
+                mascota.tieneFoto() ? "/api/v1/mascotas/" + mascota.getId() + "/foto" : null,
+                mascota.getDescripcion());
     }
 }

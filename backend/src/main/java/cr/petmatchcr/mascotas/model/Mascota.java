@@ -18,6 +18,7 @@ public class Mascota {
     // Datos descriptivos del perfil.
 
     private String nombre;
+    private String descripcion = "";
     private int edadEstimadaMeses;
 
     // Referencia a la especie del catálogo a la que pertenece la mascota.
@@ -60,7 +61,8 @@ public class Mascota {
     public Mascota(UUID id, Instant creadoEn, int version, String nombre, Especie especie,
                    int edadEstimadaMeses, String tamano, String energia,
                    UUID responsableUsuarioId, UUID organizacionId, String disponibilidad,
-                   boolean activa, List<Comportamiento> comportamientos, boolean tieneFoto) {
+                   boolean activa, List<Comportamiento> comportamientos, boolean tieneFoto,
+                   String descripcion) {
         this(id, nombre, edadEstimadaMeses, especie);
         this.creadoEn = creadoEn;
         this.version = version;
@@ -71,6 +73,7 @@ public class Mascota {
         this.disponibilidad = disponibilidad;
         this.activa = activa;
         this.tieneFoto = tieneFoto;
+        this.descripcion = descripcion;
         this.comportamientos = List.copyOf(comportamientos);
     }
 
@@ -82,6 +85,8 @@ public class Mascota {
     public String getNombre() {
         return nombre;
     }
+
+    public String getDescripcion() { return descripcion; }
 
     public int getEdadEstimadaMeses() {
         return edadEstimadaMeses;

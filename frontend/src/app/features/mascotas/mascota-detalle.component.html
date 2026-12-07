@@ -7,7 +7,7 @@
 <ng-container *ngIf="mascota as m">
   <div class="titulo">
     <div>
-      <p class="eyebrow">PERFIL PRIVADO</p>
+      <p class="eyebrow">GESTIÓN PRIVADA</p>
       <h1 #tituloPerfil tabindex="-1">{{ m.nombre }}</h1>
       <p>{{ texto(m.especie) }} · Edad estimada: {{ m.edadEstimadaMeses }} meses</p>
     </div>
@@ -15,9 +15,10 @@
       >Editar perfil</a
     >
   </div>
+  <app-publicacion-mascota [mascota]="m" (actualizada)="mascota = $event" (recargar)="cargar()" />
   <section class="tarjeta card-basic">
     <div class="linea">
-      <h2>Datos de la mascota</h2>
+      <h2>Información del perfil</h2>
       <span class="estado" [class.inactiva]="!m.activa">{{
         m.activa ? 'Activa' : 'Desactivada'
       }}</span>
@@ -48,7 +49,7 @@
         </dd>
       </div>
       <div class="completo">
-        <dt>Identificador de la mascota</dt>
+        <dt>Identificador privado para la consulta veterinaria</dt>
         <dd class="identificador">{{ m.id }}</dd>
       </div>
     </dl>
@@ -56,16 +57,15 @@
       La desactivación conserva el perfil y sus relaciones. No elimina a la mascota de la base de
       datos.
     </p>
-    <button class="btn-secondary" (click)="cargar()" [disabled]="ocupado">
+    <button class="btn-link" (click)="cargar()" [disabled]="ocupado">
       Volver a consultar
     </button>
   </section>
-  <app-publicacion-mascota [mascota]="m" (actualizada)="mascota = $event" (recargar)="cargar()" />
+
   <section *ngIf="m.activa" class="tarjeta card-basic baja">
     <h2>Desactivar el perfil</h2>
     <p>
-      Usá esta opción cuando ya no debás gestionar este perfil. Se conservan el identificador y los
-      registros relacionados.
+      Para sacar a {{ m.nombre }} del catálogo sin desactivar el perfil, usá «Retirar del catálogo» cuando esté publicada. La desactivación conserva sus registros.
     </p>
     <button class="btn-danger" type="button" (click)="abrirBaja()">Desactivar mascota</button>
   </section>

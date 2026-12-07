@@ -109,6 +109,8 @@
         <div class="campos">
           <div><label for="clinica-beneficiario">Identificador del veterinario</label>
             <input id="clinica-beneficiario" class="input-text-basic" name="beneficiario" [(ngModel)]="beneficiario" required aria-describedby="clinica-vet-ayuda">
+            <button *ngIf="veterinarioDemo as idDemo" type="button" class="btn-link"
+              (click)="beneficiario = idDemo">Usar veterinario de prueba</button>
             <small id="clinica-vet-ayuda">Usá el identificador de usuario (UUID) del veterinario habilitado.</small>
           </div>
           <div><label for="clinica-alcance">Alcance</label>

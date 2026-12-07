@@ -1,104 +1,89 @@
-<!-- crear el dashboard de catálogo; debe consumir las funciones del controller para mostrar las mascotas disponibles, así como
- también permitir las búsqueda de mascotas por filtro -->
-
-
 <main>
-    <h2>Mascotas en adopción</h2>
-    <form #formulario="ngForm" (ngSubmit)="buscar()" class="form-pets">
-
-        <label for="nombre">Nombre</label>
-        <input id="nombre" name="nombre" type="text" placeholder="Buscar por nombre" [(ngModel)]="filtros.nombre">
-
-        <label for="especie">Especie</label>
-        <select id="especie" name="especie" [(ngModel)]="filtros.especie">
-            <option [ngValue]="undefined">Todas</option>
-            <option value="PERRO">Perro</option>
-            <option value="GATO">Gato</option>
-        </select>
-
-        <label for="edad">Edad en meses</label>
-        <input id="edad" name="edad" type="number" min="0" step="1" #edadControl="ngModel" [ngModel]="filtros.edadEstimadaMeses"
-            (ngModelChange)="filtros.edadEstimadaMeses = $event ?? undefined">
-        @if (edadControl.hasError('min')) {
-        <small class="error-edad">
-            La edad en meses no puede ser negativa.
-        </small>
-        }
-
-        <label for="tamano">Tamaño</label>
-        <select id="tamano" name="tamano" [(ngModel)]="filtros.tamano">
-            <option [ngValue]="undefined">Todos</option>
-            <option value="PEQUENO">Pequeño</option>
-            <option value="MEDIANO">Mediano</option>
-            <option value="GRANDE">Grande</option>
-        </select>
-
-        <label for="energia">Energía</label>
-        <select id="energia" name="energia" [(ngModel)]="filtros.energia">
-            <option [ngValue]="undefined">Todas</option>
-            <option value="BAJA">Baja</option>
-            <option value="MEDIA">Media</option>
-            <option value="ALTA">Alta</option>
-        </select>
-
-        <button type="submit" id="filter-button-search" [disabled]="formulario.invalid || cargando">Buscar</button>
-
-        <button type="button" (click)="filtros = {}; buscar()" id="filter-button-clean">
-            Limpiar filtros
-        </button>
-
-    </form>
-    <section class="lista-mascota">
-        @for (mascota of catalogoList; track mascota.id) {
-        <article class="tarjeta-mascota">
-            @if (mascota.fotoUrl) {
-            <img [src]="mascota.fotoUrl" [alt]="'Foto de ' + mascota.nombre" class="foto-mascota">
-            }
-
-            <div class="datos-mascota">
-                <h3>{{ mascota.nombre }}</h3>
-                <p>Especie: {{ mascota.especie }}</p>
-                <p>Edad estimada en meses: {{ mascota.edadEstimadaMeses }}</p>
-                <p>Tamaño: {{ mascota.tamano }}</p>
-                <p>Energía: {{ mascota.energia }}</p>
-                @if (mascota.comportamientos.length) {
-                <p>Comportamiento: @for (etiqueta of mascota.comportamientos; track etiqueta.id; let ultima = $last) {
-                    {{ etiqueta.nombre }}{{ ultima ? '' : ', ' }}
-                }</p>
-                }
-            </div>
-        </article>
-        } @empty {
-            @if (cargando) {
-            <p role="status">Cargando mascotas…</p>
-            } @else if (!errorCarga) {
-            <p>No hay mascotas para mostrar.</p>
-            }
-        }
-    </section>
-
-     @if (errorCarga) {
-    <p role="alert">{{ errorCarga }}</p>
-}
-
-        @if (totalPaginas > 0) {
-        <nav aria-label="Páginas del catálogo">
-            <button type="button" [disabled]="cargando || paginaActual === 0" (click)="cargarPagina(paginaActual - 1)">
-                Anterior
-            </button>
-
-            <span>
-                Página {{ paginaActual + 1 }} de {{ totalPaginas }}
-            </span>
-
-            <button type="button" [disabled]="cargando || paginaActual >= totalPaginas - 1"
-                (click)="cargarPagina(paginaActual + 1)">
-                Siguiente
-            </button>
-        </nav>
-        }
+  <section class="portada" aria-labelledby="bienvenida">
+    <div>
+      <h1 id="bienvenida">Una nueva historia comienza con vos.</h1>
+      <p>Encontrá a tu próximo compañero.</p>
+    </div>
+    @if (portada; as foto) {
+      <img [src]="foto" alt="" (error)="imagen.hidden = true" #imagen>
+    }
+  </section>
+  <h2>Mascotas en adopción</h2>
+  <form #formulario="ngForm" (ngSubmit)="buscar()" class="form-pets">
+    <label for="nombre">Nombre
+      <input id="nombre" name="nombre" type="search" placeholder="Buscar por nombre" [(ngModel)]="filtros.nombre">
+    </label>
+    <label for="especie">Especie
+      <select id="especie" name="especie" [(ngModel)]="filtros.especie">
+        <option [ngValue]="undefined">Todas</option>
+        <option value="PERRO">Perro</option>
+        <option value="GATO">Gato</option>
+      </select>
+    </label>
+    <label for="edad">Edad en meses
+      <input id="edad" name="edad" type="number" min="0" step="1" pattern="[0-9]+" placeholder="Cualquiera"
+             #edadControl="ngModel" [ngModel]="filtros.edadEstimadaMeses"
+             [attr.aria-invalid]="edadControl.invalid" [attr.aria-describedby]="edadControl.invalid ? 'error-edad' : null"
+             (ngModelChange)="filtros.edadEstimadaMeses = $event ?? undefined">
+    </label>
+    <label for="tamano">Tamaño
+      <select id="tamano" name="tamano" [(ngModel)]="filtros.tamano">
+        <option [ngValue]="undefined">Todos</option>
+        <option value="PEQUENO">Pequeño</option>
+        <option value="MEDIANO">Mediano</option>
+        <option value="GRANDE">Grande</option>
+      </select>
+    </label>
+    <label for="energia">Energía
+      <select id="energia" name="energia" [(ngModel)]="filtros.energia">
+        <option [ngValue]="undefined">Todas</option>
+        <option value="BAJA">Baja</option>
+        <option value="MEDIA">Media</option>
+        <option value="ALTA">Alta</option>
+      </select>
+    </label>
+    <button type="submit" id="filter-button-search" [disabled]="formulario.invalid || cargando">Buscar</button>
+    <button type="button" (click)="filtros = {}; buscar()" id="filter-button-clean">Limpiar filtros</button>
+    @if (edadControl.invalid) {
+      <small id="error-edad" role="alert">Usá una edad en meses enteros, de cero en adelante.</small>
+    }
+  </form>
+  <section class="lista-mascota" [attr.aria-busy]="cargando" aria-label="Resultados">
+    @for (mascota of catalogoList; track mascota.id) {
+      <article class="tarjeta-mascota">
+        <div class="foto-mascota">
+          @if (mascota.fotoUrl) {
+            <img [src]="mascota.fotoUrl" [alt]="'Foto de ' + mascota.nombre" loading="lazy"
+                 (error)="foto.hidden = true" #foto>
+          }
+        </div>
+        <div class="datos-mascota">
+          <div class="linea">
+            <h3>{{ mascota.nombre }}</h3>
+            <span>Disponible</span>
+          </div>
+          <p>{{ texto(mascota.especie) }} · {{ mascota.edadEstimadaMeses }} {{ mascota.edadEstimadaMeses === 1 ? 'mes' : 'meses' }} · {{ texto(mascota.tamano) }}</p>
+          <p class="rasgos">Energía {{ texto(mascota.energia).toLowerCase() }}@for (etiqueta of mascota.comportamientos; track etiqueta.id) { · {{ etiqueta.nombre }}}</p>
+          <a [routerLink]="['/catalogo', mascota.id]" target="_blank" rel="noopener noreferrer"
+             [attr.aria-label]="'Conocer a ' + mascota.nombre + ' en otra pestaña'">Conocer <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    } @empty {
+      @if (cargando) {
+        <p role="status">Cargando mascotas…</p>
+      } @else if (!errorCarga) {
+        <p role="status">No hay mascotas para mostrar. Probá con otros filtros.</p>
+      }
+    }
+  </section>
+  @if (errorCarga) {
+    <p role="alert">{{ errorCarga }} <button type="button" (click)="cargarPagina(paginaActual)">Reintentar</button></p>
+  }
+  @if (totalPaginas > 1) {
+    <nav aria-label="Páginas del catálogo">
+      <button type="button" [disabled]="cargando || paginaActual === 0" (click)="cargarPagina(paginaActual - 1)">Anterior</button>
+      <span>Página {{ paginaActual + 1 }} de {{ totalPaginas }}</span>
+      <button type="button" [disabled]="cargando || paginaActual >= totalPaginas - 1" (click)="cargarPagina(paginaActual + 1)">Siguiente</button>
+    </nav>
+  }
 </main>
-
-<footer>
-
-</footer>

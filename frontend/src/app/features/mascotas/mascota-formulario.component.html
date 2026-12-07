@@ -2,9 +2,9 @@
 <a class="volver btn-link" [routerLink]="original ? ['/mascotas', original.id] : ['/mascotas']"
   >← Volver</a
 >
-<p class="eyebrow">PERFIL PRIVADO</p>
+<p class="eyebrow">{{ original?.disponibilidad === 'DISPONIBLE' ? 'EN EL CATÁLOGO' : 'PERFIL PRIVADO' }}</p>
 <h1>{{ editando ? 'Editar mascota' : 'Registrar mascota' }}</h1>
-<p>Los campos marcados con * son obligatorios.</p>
+<p class="muted">Los campos con * son obligatorios. Después de guardar, podés subir o cambiar la foto en el perfil.</p>
 <p *ngIf="cargando" role="status" class="aviso">Cargando datos del formulario…</p>
 <div *ngIf="error" role="alert" class="error">
   {{ error
@@ -68,9 +68,10 @@
           step="1"
           [(ngModel)]="datos.edadEstimadaMeses"
           required
-          aria-describedby="error-edad"
+          aria-describedby="ayuda-edad error-edad"
           [attr.aria-invalid]="!!errores['edadEstimadaMeses']"
         />
+        <small id="ayuda-edad">Por ejemplo, para 2 años escribí 24.</small>
         <small id="error-edad" class="error-campo">{{ errores['edadEstimadaMeses'] }}</small>
       </div>
       <div class="campo">
@@ -107,6 +108,23 @@
           </option></select
         ><small id="error-energia" class="error-campo">{{ errores['energia'] }}</small>
       </div>
+      <div class="campo completo">
+        <label for="descripcion">Descripción para el catálogo (opcional)</label>
+        <textarea
+          class="input-text-area"
+          id="descripcion"
+          name="descripcion"
+          rows="4"
+          [(ngModel)]="datos.descripcion"
+          (ngModelChange)="errores['descripcion'] = ''"
+          placeholder="Le encanta jugar con la pelota y pasear en lugares tranquilos."
+          aria-describedby="ayuda-descripcion cuenta-descripcion error-descripcion"
+          [attr.aria-invalid]="!!(excesoDescripcion || errores['descripcion'])"
+        ></textarea>
+        <small id="ayuda-descripcion">Contá cómo es y qué disfruta. Evitá teléfonos, direcciones y datos médicos.</small>
+        <small id="cuenta-descripcion">{{ longitudDescripcion }} de 500 caracteres</small>
+        <small id="error-descripcion" class="error-campo" aria-live="polite">{{ excesoDescripcion || errores['descripcion'] }}</small>
+      </div>
     </div>
     <fieldset class="comportamientos checkbox-group" aria-describedby="error-comportamientos">
       <legend>Comportamientos *</legend>
@@ -130,7 +148,7 @@
       }}</small>
     </fieldset>
     <div *ngIf="!editando && sesion.organizaciones.length" class="campo">
-      <label for="organizacion">Ámbito del perfil</label
+      <label for="organizacion">¿Quién está a cargo de la mascota?</label
       ><select
         class="select-single"
         id="organizacion"
@@ -141,15 +159,20 @@
         <option *ngFor="let org of sesion.organizaciones" [value]="org.id">
           {{ org.nombre }}
         </option></select
-      ><small>Solo podés elegir una organización que tenés autorizada.</small>
+      ><small>Para ofrecerla en adopción, elegí el refugio que representás. Los perfiles individuales son privados.</small>
     </div>
-    <p class="muted">
-      {{
-        editando
-          ? 'La edición conserva el responsable, la organización y la disponibilidad.'
-          : 'El perfil se registrará como No disponible para adopción.'
-      }}
-    </p>
+    <div class="aviso">
+      <strong>{{ original?.disponibilidad === 'DISPONIBLE'
+        ? 'Al guardar, se actualiza la ficha pública.'
+        : 'Guardar el perfil no lo publica.' }}</strong>
+      <p *ngIf="original?.organizacionId || datos.organizacionId">
+        Al publicar se muestran el nombre, la especie, la edad, el tamaño, la energía, los
+        comportamientos, la descripción, la foto y el refugio. El expediente y las vacunas son privados.
+      </p>
+      <p *ngIf="!original?.organizacionId && !datos.organizacionId">
+        Solo un refugio autorizado puede publicar las mascotas a su cargo. El expediente y las vacunas son privados.
+      </p>
+    </div>
     <div class="acciones">
       <button
         class="btn-primary"

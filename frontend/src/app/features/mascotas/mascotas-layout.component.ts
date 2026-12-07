@@ -29,6 +29,15 @@ import { SesionMascotasService } from './sesion-mascotas.service';
         <p *ngIf="cambiando" role="status">Cambiando sesión…</p>
         <p *ngIf="error" role="alert">{{ error }}</p>
       </aside>
+      <section class="portada" *ngIf="sesion.estado.value && !sesion.estado.value.actorActualId && !cambiando">
+        <div class="portada-contenido">
+          <h1>Mis mascotas</h1>
+          <p>Elegí un usuario arriba para entrar a la demostración.</p>
+          <p><strong>Refugio A</strong> · Publicá a Nube o retirala del catálogo.</p>
+          <p><strong>Responsable de Luna</strong> · Revisá sus vacunas y permisos.</p>
+          <a class="btn-primary" href="/catalogo">Ver el catálogo público</a>
+        </div>
+      </section>
       <router-outlet *ngIf="!sesion.estado.value || sesion.estado.value.actorActualId" />
     </main>`,
 })
