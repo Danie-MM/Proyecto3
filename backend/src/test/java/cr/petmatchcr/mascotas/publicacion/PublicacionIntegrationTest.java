@@ -192,6 +192,45 @@ class PublicacionIntegrationTest {
         cargar(reemplazo,1,clave).andExpect(status().isCreated()).andExpect(jsonPath("$.versionMascota").value(2));
     }
 
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void descripcionRespetaVersionPrivacidadYReintentos() throws Exception {
+        UUID etiqueta = UUID.randomUUID(), clave = UUID.randomUUID();
+        String base = "/api/v1/mascotas";
+        jdbc.update("INSERT INTO etiqueta_comportamiento(id,nombre) VALUES (?,?)", etiqueta,
+                "Amistosa " + etiqueta.toString().substring(0, 8));
+        String campos = """
+                "nombre":"Brisa","especie":"PERRO","edadEstimadaMeses":9,
+                "tamano":"MEDIANO","energia":"MEDIA","comportamientoIds":["%s"]
+                """.formatted(etiqueta);
+        String alta = "{" + campos + ",\"organizacionId\":\"" + org + "\",\"descripcion\":\"  Le gusta correr.  \"}";
+        var crear = post(base).with(user(actor.toString())).with(csrf()).header("Idempotency-Key", clave)
+                .contentType(MediaType.APPLICATION_JSON).content(alta);
+        String perfil = http.perform(crear).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.descripcion").value("Le gusta correr."))
+                .andReturn().getResponse().getHeader("Location");
+        http.perform(get(perfil + "/publica")).andExpect(status().isNotFound());
+        String cambio = "{" + campos + ",\"versionEsperada\":0,\"descripcion\":\"Busca compañía.\"}";
+        http.perform(put(perfil).with(user(actor.toString())).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(cambio.replace("Busca compañía.", "a".repeat(501)))).andExpect(status().isBadRequest());
+        http.perform(put(perfil).with(user(actor.toString())).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(cambio)).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
+        http.perform(crear).andExpect(status().isCreated()).andExpect(jsonPath("$.descripcion").value("Busca compañía."));
+        http.perform(get(perfil).with(user(actor.toString()))).andExpect(jsonPath("$.descripcion").value("Busca compañía."));
+        http.perform(put(perfil + "/disponibilidad").with(user(actor.toString())).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"versionEsperada\":1,\"disponibilidad\":\"DISPONIBLE\"}"))
+                .andExpect(status().isOk());
+        http.perform(get(perfil + "/publica")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.descripcion").value("Busca compañía."))
+                .andExpect(jsonPath("$.responsableUsuarioId").doesNotExist());
+        http.perform(get("/api/v1/catalogo/mascotas").param("nombre", "Brisa")
+                        .param("comportamientoIds", etiqueta.toString()))
+                .andExpect(jsonPath("$.elementos[0].descripcion").value("Busca compañía."));
+        http.perform(put(perfil).with(user(actor.toString())).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{" + campos + ",\"versionEsperada\":2,\"descripcion\":\"\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.descripcion").value(""));
+    }
+
     private ResultActions disponibilidad(int version,String valor) throws Exception {
         return http.perform(put(ruta+"/disponibilidad").with(user(actor.toString())).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(

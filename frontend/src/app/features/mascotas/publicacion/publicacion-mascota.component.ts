@@ -34,6 +34,16 @@ export class PublicacionMascotaComponent implements OnChanges, OnDestroy {
   ocupado = false;
   conflicto = false;
 
+  get publicada(): boolean {
+    return this.mascota.activa && this.mascota.disponibilidad === 'DISPONIBLE';
+  }
+
+  get estadoFicha(): string {
+    if (!this.mascota.activa) return 'Desactivada';
+    if (this.mascota.disponibilidad === 'ADOPTADA') return 'Adoptada';
+    return this.publicada ? 'Publicada' : 'Privada';
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     const anterior: Mascota | undefined = changes['mascota']?.previousValue;
     if (anterior?.id !== this.mascota.id || anterior?.version !== this.mascota.version) this.leerFoto();
@@ -61,16 +71,17 @@ export class PublicacionMascotaComponent implements OnChanges, OnDestroy {
     this.error = '';
     this.aviso = '';
     this.archivo = campo.files?.[0] ?? null;
-    if (this.archivo && (this.archivo.size === 0 || this.archivo.size > 5_000_000)) {
+    if (this.archivo && (this.archivo.size === 0 || this.archivo.size > 5_000_000 ||
+      (!!this.archivo.type && !['image/jpeg', 'image/png'].includes(this.archivo.type)))) {
       this.archivo = null;
       campo.value = '';
-      this.error = 'Elegí un JPEG o PNG con contenido de hasta 5 000 000 bytes.';
+      this.error = 'Elegí un JPEG o PNG válido de hasta 5 MB (5 000 000 bytes). No se cambió la fotografía.';
     }
   }
 
   disponibilidad(estado: 'DISPONIBLE' | 'NO_DISPONIBLE') {
     this.guardar(this.api.disponibilidad(this.mascota, estado),
-      estado === 'DISPONIBLE' ? 'La mascota está publicada.' : 'La mascota quedó oculta.');
+      estado === 'DISPONIBLE' ? 'Publicación guardada. Ya podés revisar la ficha pública.' : 'Se retiró del catálogo. El perfil sigue disponible en Mis mascotas.');
   }
 
   subir(campo: HTMLInputElement) {

@@ -74,7 +74,7 @@ public class PublicacionService implements MascotasParaAdopciones {
     private MascotaPublicaRespuesta respuestaPublica(PublicacionRepository.Perfil p, String organizacion) {
         return new MascotaPublicaRespuesta(p.id(), p.nombre(), p.especie(), p.edad(), p.tamano(), p.energia(),
                 p.etiquetas(), p.foto() ? url(p.id()) + "/publica" : null,
-                new MascotaPublicaRespuesta.Organizacion(p.organizacion(), organizacion), "DISPONIBLE");
+                new MascotaPublicaRespuesta.Organizacion(p.organizacion(), organizacion), "DISPONIBLE", p.descripcion());
     }
 
     @Override

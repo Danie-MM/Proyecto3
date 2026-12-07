@@ -120,7 +120,8 @@ input[type=file]::file-selector-button {
   .titulo { align-items: flex-start; flex-direction: column; gap: .45rem; }
   .demo { gap: .3rem .7rem; }
   .demo select { width: min(15rem, 100%); }
-  .portada-foto { width: clamp(6.5rem, 29vw, 10rem); border-radius: 3.5rem 0 0 1.4rem; }
+  .portada { grid-template-columns: minmax(0, 1fr); }
+  .portada-foto { display: none; }
   .portada-contenido { padding: 1rem; }
   .portada p { font-size: .9rem; }
   .campos, .ficha { grid-template-columns: 1fr; }
@@ -132,3 +133,36 @@ input[type=file]::file-selector-button {
   .filtros-lista .btn-secondary { margin-left: 0; }
   .filtros > div, .filtros input, .filtros .select-single { max-width: 100%; }
 }
+
+/* El control de visibilidad acompaña a la misma fotografía que verá el catálogo. */
+.presentacion { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: clamp(1rem, 3vw, 2.4rem); align-items: center; }
+.retrato { overflow: hidden; display: grid; place-items: center; border-radius: .95rem; background: #eaf2f7; aspect-ratio: 4 / 3; }
+.retrato .foto-mascota { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; margin: 0; }
+.sin-imagen { display: grid; justify-items: center; gap: .7rem; color: var(--color-text-muted); }
+.sin-imagen::before { content: ''; width: 3rem; height: 3rem; background: #7394a6; mask: url('/assets/icons/pets-svgrepo-com.svg') center / contain no-repeat; }
+.visibilidad h2 { margin: 0; }
+.historia { overflow-wrap: anywhere; white-space: pre-line; line-height: 1.5; }
+.titulo h1, .registros strong, .registros p { overflow-wrap: anywhere; }
+.estado.privada { background: #f9ded5; color: #84361e; }
+.nota-privada { font-size: .91rem; font-weight: 600; color: #19445c; }
+.ver-expediente { border: 1px solid #8daec0; text-decoration: none; }
+.gestionar-foto { margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid #d6e2e9; }
+summary { cursor: pointer; font-weight: 650; color: #245b78; }
+.gestionar-foto label { margin-top: 1rem; }
+.tarjeta.card-basic { box-shadow: 0 3px 12px rgb(25 68 92 / 5%); }
+.registros .linea > div { min-width: 0; }
+.registros { margin-bottom: 1.5rem; }
+.formulario .aviso { line-height: 1.45; }
+@media (max-width: 740px) {
+  .presentacion { grid-template-columns: minmax(0, 1fr); }
+  .retrato { aspect-ratio: 1.8; }
+  .visibilidad .acciones > * { flex: 1 0 100%; }
+  .visibilidad .acciones { margin-top: .6rem; }
+  .filtros-lista > div { flex-wrap: wrap; }
+  .filtros-lista select { min-width: 0; }
+  .mascota.tarjeta { grid-template-columns: minmax(0, 1fr); }
+  .foto-tarjeta { aspect-ratio: 1.85; height: auto; }
+}
+
+.portada-contenido:only-child { grid-column: 1 / -1; }
+.retrato img { object-position: center 32%; }

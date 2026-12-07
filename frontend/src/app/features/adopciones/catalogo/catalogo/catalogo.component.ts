@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, inject, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, inject, OnDestroy } from '@angular/core';
+import { textoCatalogo } from '../../../mascotas/mascotas.model';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -18,6 +19,7 @@ export class CatalogoComponent implements OnDestroy {
   private peticion?: Subscription;
   private filtrosAplicados: FiltrosCatalogoData = {};
 
+  readonly texto = textoCatalogo;
   paginaActual = 0;
   totalPaginas = 0;
   cargando = false;
@@ -29,6 +31,15 @@ export class CatalogoComponent implements OnDestroy {
     this.buscar();
   }
 
+  @HostListener('document:visibilitychange')
+  alVolver(): void {
+    if (document.visibilityState === 'visible') this.cargarPagina(this.paginaActual);
+  }
+
+  get portada(): string | undefined {
+    return this.catalogoList.find(m => m.fotoUrl)?.fotoUrl ?? undefined;
+  }
+
   buscar(): void {
     this.filtrosAplicados = { ...this.filtros };
     this.cargarPagina(0);
@@ -37,6 +48,7 @@ export class CatalogoComponent implements OnDestroy {
   cargarPagina(pagina: number): void {
     this.peticion?.unsubscribe();
     this.cargando = true;
+    this.catalogoList = [];
     this.errorCarga = '';
     this.peticion = this.catalogoService.consultarPagina(this.filtrosAplicados, pagina).subscribe({
       next: resultado => {

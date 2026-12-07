@@ -60,6 +60,10 @@ export class ExpedienteMascotaComponent implements OnChanges {
   guardando = false;
   cargandoDetalle = false;
 
+  get veterinarioDemo(): string | undefined {
+    return this.sesion.estado.value?.actores.find(actor => actor.nombre === 'Veterinario de prueba')?.id;
+  }
+
   get hoy(): string {
     return fechaCostaRica.format(Date.now());
   }

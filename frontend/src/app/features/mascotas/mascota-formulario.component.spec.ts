@@ -3,16 +3,18 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { IntentosMascotaService } from './intentos-mascota.service';
 import { MascotaFormularioComponent } from './mascota-formulario.component';
 import { Mascota } from './mascotas.model';
 import { SesionMascotasService } from './sesion-mascotas.service';
 
-describe('Edición de mascota', () => {
+describe('Registro y edición de mascota', () => {
   const mascota: Mascota = {
     id: '11111111-1111-4111-8111-111111111111',
     creadoEn: '2026-11-06T12:00:00Z',
     version: 3,
     nombre: 'Luna',
+    descripcion: 'Le gustan los paseos.',
     especie: 'GATO',
     edadEstimadaMeses: 8,
     tamano: 'PEQUENO',
@@ -62,6 +64,53 @@ describe('Edición de mascota', () => {
     fixture.detectChanges();
   });
   afterEach(() => http.verify());
+  it('envía la descripción al crear y vuelve al perfil para agregar la foto', async () => {
+    const navegar = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const intentos = TestBed.inject(IntentosMascotaService);
+    spyOn(intentos, 'obtener').and.resolveTo('clave-prueba');
+    spyOn(intentos, 'completar');
+    spyOnProperty(componente, 'editando', 'get').and.returnValue(false);
+    componente.cargar();
+    http.expectOne('/api/v1/catalogos/mascotas').flush(catalogos);
+    expect(componente.datos.descripcion).toBe('');
+    Object.assign(componente.datos, {
+      nombre: 'Luna', especie: 'GATO', edadEstimadaMeses: 8, tamano: 'PEQUENO',
+      energia: 'MEDIA', comportamientoIds: ['etiqueta'], descripcion: '  Le gustan los paseos.  ',
+    });
+    await componente.guardar();
+    http.expectOne('/api/v1/sesion/csrf').flush({ token: 'token' });
+    const alta = http.expectOne({ method: 'POST', url: '/api/v1/mascotas' });
+    expect(alta.request.body.descripcion).toBe(mascota.descripcion);
+    expect(alta.request.body.disponibilidad).toBeUndefined();
+    alta.flush(mascota);
+    expect(navegar).toHaveBeenCalledWith(['/mascotas', mascota.id], jasmine.any(Object));
+  });
+  it('precarga la descripción y permite borrarla sin cambiar la disponibilidad', async () => {
+    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    expect(componente.datos.descripcion).toBe('Le gustan los paseos.');
+    componente.datos.descripcion = '   ';
+    await componente.guardar();
+    http.expectOne('/api/v1/sesion/csrf').flush({ token: 'token' });
+    const cambio = http.expectOne({ method: 'PUT', url: '/api/v1/mascotas/' + mascota.id });
+    expect(cambio.request.body.descripcion).toBe('');
+    expect(cambio.request.body.disponibilidad).toBeUndefined();
+    cambio.flush({ ...mascota, descripcion: null, version: 4 });
+  });
+  it('marca el exceso junto al campo y admite 500 puntos de código Unicode', async () => {
+    componente.datos.descripcion = '🐾'.repeat(501);
+    await componente.guardar();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#descripcion').getAttribute('aria-invalid')).toBe('true');
+    expect(fixture.nativeElement.querySelector('#error-descripcion').textContent).toContain('500');
+    http.expectNone(() => true);
+    componente.datos.descripcion = '🐾'.repeat(500);
+    await componente.guardar();
+    http.expectOne('/api/v1/sesion/csrf').flush({ token: 'token' });
+    const cambio = http.expectOne({ method: 'PUT', url: '/api/v1/mascotas/' + mascota.id });
+    expect(cambio.request.body.descripcion).toBe('🐾'.repeat(500));
+    cambio.flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(componente.datos.descripcion).toBe('🐾'.repeat(500));
+  });
   it('conserva lo escrito ante conflicto y exige recargar explícitamente la versión', async () => {
     const navegar = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     componente.datos.edadEstimadaMeses = 9;

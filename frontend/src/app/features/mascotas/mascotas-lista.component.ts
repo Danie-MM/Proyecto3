@@ -18,7 +18,7 @@ import { SesionMascotasService } from './sesion-mascotas.service';
   template: `<div class="portada" *ngIf="!expedienteId">
       <div class="portada-contenido">
         <h1>Mis mascotas</h1>
-        <p>Gestioná sus perfiles, fotografías y vacunas.</p>
+        <p>Editá sus perfiles, elegí qué publicar y consultá sus vacunas.</p>
         <a class="btn-primary" routerLink="nueva">Registrar mascota</a>
       </div>
       <app-foto-tarjeta *ngIf="mascotaDePortada as mascota" class="portada-foto" [mascota]="mascota" />
@@ -26,7 +26,7 @@ import { SesionMascotasService } from './sesion-mascotas.service';
     <ng-container *ngIf="expedienteId; else inventario">
       <a class="btn-link" [routerLink]="[]" [queryParams]="{}">Volver a mis mascotas</a>
       <h1>{{ nombreExpediente || 'Expediente veterinario' }}</h1>
-      <p>Identificador de la mascota: <span class="identificador">{{ expedienteId }}</span></p>
+      <p class="muted">Solo las personas autorizadas pueden ver estas vacunas.</p><p>Identificador de la mascota: <span class="identificador">{{ expedienteId }}</span></p>
       <app-expediente-mascota [mascotaId]="expedienteId" [gestionaPermisos]="gestionaPermisos" />
     </ng-container>
     <ng-template #inventario>
@@ -40,14 +40,14 @@ import { SesionMascotasService } from './sesion-mascotas.service';
         </select>
       </div>
       <div *ngIf="sesion.organizaciones.length">
-        <label for="org-filtro">Ámbito</label
+        <label for="org-filtro">Refugio</label
         ><select
           class="select-single"
           id="org-filtro"
           [(ngModel)]="organizacion"
           (ngModelChange)="cargar(0)"
         >
-          <option value="">Todos mis ámbitos</option>
+          <option value="">Todos mis perfiles</option>
           <option *ngFor="let org of sesion.organizaciones" [value]="org.id">
             {{ org.nombre }}
           </option>
@@ -73,12 +73,12 @@ import { SesionMascotasService } from './sesion-mascotas.service';
           <div class="resumen-mascota">
             <div class="linea">
               <h2><a [routerLink]="[m.id]">{{ m.nombre }}</a></h2>
-              <span class="estado" [class.inactiva]="!m.activa || m.disponibilidad === 'NO_DISPONIBLE'">
-                {{ m.activa ? texto(m.disponibilidad) : 'Desactivada' }}
+              <span class="estado" [class.inactiva]="!m.activa" [class.privada]="m.activa && m.disponibilidad === 'NO_DISPONIBLE'">
+                {{ !m.activa ? 'Desactivada' : m.disponibilidad === 'DISPONIBLE' ? 'Publicada' : m.disponibilidad === 'ADOPTADA' ? 'Adoptada' : 'Privada' }}
               </span>
             </div>
             <p>{{ texto(m.especie) }} · {{ m.edadEstimadaMeses }} meses · {{ texto(m.tamano) }}</p>
-            <p class="muted">Energía {{ texto(m.energia).toLowerCase() }}</p>
+            <p class="muted">{{ m.organizacionId ? refugio(m.organizacionId) : 'A mi cargo' }} · Energía {{ texto(m.energia).toLowerCase() }}</p>
             <div class="acciones-tarjeta">
               <a class="btn-primary" [routerLink]="[m.id]">Ver perfil</a>
               <a class="btn-link" [routerLink]="[]" [queryParams]="{ expediente: m.id, gestionar: '1' }">
@@ -104,6 +104,7 @@ import { SesionMascotasService } from './sesion-mascotas.service';
     </ng-container>
     <section class="card-basic tarjeta acceso-clinico" aria-labelledby="acceso-veterinario">
       <h2 id="acceso-veterinario">Acceso veterinario</h2>
+      <p class="muted">Si ya te dieron permiso, ingresá el identificador que te compartió la persona responsable.</p>
       <form #acceso="ngForm" (ngSubmit)="abrirExpediente()" class="filtros">
         <div>
           <label for="mascota-clinica">Identificador de la mascota autorizada</label>
@@ -114,6 +115,8 @@ import { SesionMascotasService } from './sesion-mascotas.service';
           Consultar expediente
         </button>
       </form>
+      <button type="button" *ngIf="sesion.estado.value" class="btn-link"
+        (click)="idVeterinario = '10000000-0000-4000-8000-000000000001'; errorIdentificador = ''">Usar el identificador de Luna (demo)</button>
       <p *ngIf="errorIdentificador" class="error" role="alert">{{ errorIdentificador }}</p>
     </section></ng-template>`,
 })
@@ -135,6 +138,9 @@ export class MascotasListaComponent implements OnInit {
   cargando = false;
   error = '';
   private solicitud?: Subscription;
+  refugio(id: string): string {
+    return this.sesion.organizaciones.find(org => org.id === id)?.nombre ?? 'Refugio';
+  }
   get mascotaDePortada() {
     return this.resultado?.elementos.find(mascota => mascota.fotoUrl);
   }

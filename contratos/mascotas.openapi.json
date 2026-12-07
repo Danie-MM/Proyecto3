@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "PetMatchCR · Mascotas, publicación y expediente clínico",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "description": "Contrato del bloque B para perfil privado, publicación, fotografía, vacunas y permisos clínicos. La integración con A aporta la identidad, la organización activa, el rol veterinario y la auditoría."
   },
   "servers": [
@@ -2064,6 +2064,11 @@
             ],
             "format": "uuid",
             "description": "Omitido o null: perfil individual. Si se indica, exige representación vigente de esa organización."
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Texto para la ficha de adopción. No incluir datos de contacto ni clínicos. Al editar, omitir conserva el texto y la cadena vacía lo borra."
           }
         }
       },
@@ -2126,6 +2131,11 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Texto para la ficha de adopción. No incluir datos de contacto ni clínicos. Al editar, omitir conserva el texto y la cadena vacía lo borra."
           }
         }
       },
@@ -2335,6 +2345,11 @@
             ],
             "format": "uri-reference",
             "description": "Ruta privada de la foto vigente. Requiere autorización en cada consulta."
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Texto para la ficha de adopción. No incluir datos de contacto ni clínicos. Al editar, omitir conserva el texto y la cadena vacía lo borra."
           }
         }
       },
@@ -2667,6 +2682,11 @@
           },
           "disponibilidad": {
             "const": "DISPONIBLE"
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Texto para la ficha de adopción. No incluir datos de contacto ni clínicos. Al editar, omitir conserva el texto y la cadena vacía lo borra."
           }
         },
         "required": [

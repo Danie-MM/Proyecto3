@@ -116,4 +116,29 @@ describe('Publicación y fotografía', () => {
     req.flush(oculta);
     expect(emit).toHaveBeenCalledOnceWith(oculta);
   });
+
+  it('separa el expediente de la ficha pública y quita el enlace tras retirar', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('a[target="_blank"]')).toBeNull();
+    expect(host.querySelector('.ver-expediente')?.getAttribute('href')).toContain('expediente=mascota');
+    fixture.componentRef.setInput('mascota', { ...mascota, disponibilidad: 'DISPONIBLE', version: 4 });
+    fixture.detectChanges();
+    expect(host.querySelector('a[target="_blank"]')?.getAttribute('href')).toBe('/catalogo/mascota');
+    fixture.componentRef.setInput('mascota', { ...mascota, version: 5 });
+    fixture.detectChanges();
+    expect(host.querySelector('a[target="_blank"]')).toBeNull();
+  });
+
+  it('no ofrece publicar un perfil personal y rechaza formatos ajenos sin enviar', () => {
+    fixture.componentRef.setInput('mascota', { ...mascota, organizacionId: null });
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.textContent).not.toContain('Publicar mascota');
+    const campo = host.querySelector('input[type=file]') as HTMLInputElement;
+    Object.defineProperty(campo, 'files', { value: [new File(['texto'], 'foto.svg', { type: 'image/svg+xml' })] });
+    fixture.componentInstance.elegir(campo);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.archivo).toBeNull();
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('JPEG o PNG');
+  });
 });
