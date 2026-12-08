@@ -1,3 +1,4 @@
+
 package cr.petmatchcr.extravios.mappers;
 
 import cr.petmatchcr.extravios.dto.CrearReporteExtravioDTO;
@@ -55,7 +56,8 @@ public interface ReporteExtravioMapper {
     );
 
     /**
-     * Convierte un reporte en su representación detallada.
+     * Convierte un reporte activo o cerrado
+     * en su representación detallada.
      *
      * @param entidad reporte de extravío
      * @param nombreMascota nombre público de la mascota
@@ -66,6 +68,7 @@ public interface ReporteExtravioMapper {
     @Mapping(target = "nombreMascota", source = "nombreMascota")
     @Mapping(target = "especie", source = "especie")
     @Mapping(target = "puedeEditar", source = "puedeEditar")
+    @Mapping(target = "motivoCierre", source = "entidad.motivoCierre")
     ReporteExtravioDetalleDTO toDetalleDTO(
             ReporteExtravio entidad,
             String nombreMascota,

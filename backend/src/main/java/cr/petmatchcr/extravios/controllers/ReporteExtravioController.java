@@ -1,6 +1,8 @@
+
 package cr.petmatchcr.extravios.controllers;
 
 import cr.petmatchcr.extravios.dto.ActualizarReporteExtravioDTO;
+import cr.petmatchcr.extravios.dto.CerrarReporteExtravioDTO;
 import cr.petmatchcr.extravios.dto.CrearReporteExtravioDTO;
 import cr.petmatchcr.extravios.dto.ReporteExtravioDTO;
 import cr.petmatchcr.extravios.dto.ReporteExtravioDetalleDTO;
@@ -18,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Expone las operaciones HTTP relacionadas con
- * la publicación, consulta y actualización
+ * la publicación, consulta, actualización y cierre
  * de reportes de mascotas extraviadas.
  */
 @RestController
@@ -75,7 +77,8 @@ public class ReporteExtravioController {
     }
 
     /**
-     * Consulta el detalle vigente de un reporte.
+     * Consulta el detalle permitido de un reporte
+     * activo o cerrado.
      *
      * @param id identificador del reporte
      * @return detalle del reporte solicitado
@@ -106,5 +109,44 @@ public class ReporteExtravioController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(service.actualizar(id, dto));
+    }
+
+    // C-06: Cierre y consulta histórica de reportes.
+
+    /**
+     * Recupera los reportes cerrados creados
+     * por el usuario autenticado.
+     *
+     * @return lista resumida de reportes cerrados
+     */
+    @GetMapping("/mis-cerrados")
+    public ResponseEntity<List<ReporteExtravioResumenDTO>>
+    listarMisCerrados() {
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(service.listarMisCerrados());
+    }
+
+    /**
+     * Cierra un reporte de extravío activo mediante
+     * una operación autorizada.
+     *
+     * Permite marcar la mascota como encontrada
+     * o cancelar el reporte indicando un motivo.
+     *
+     * @param id identificador del reporte
+     * @param dto datos y versión esperada del cierre
+     * @return detalle del reporte cerrado
+     */
+    @PatchMapping("/{id}/cierre")
+    public ResponseEntity<ReporteExtravioDetalleDTO>
+    cerrar(
+            @PathVariable UUID id,
+            @RequestBody CerrarReporteExtravioDTO dto
+    ) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(service.cerrar(id, dto));
     }
 }

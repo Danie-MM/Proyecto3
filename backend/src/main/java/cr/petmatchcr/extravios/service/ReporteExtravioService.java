@@ -32,6 +32,8 @@ import cr.petmatchcr.extravios.model.ReporteExtravio;
 import java.util.List;
 import java.util.Objects;
 
+import cr.petmatchcr.extravios.dto.CerrarReporteExtravioDTO;
+
 
 /**
  * Gestiona la publicación de reportes de mascotas
@@ -220,23 +222,69 @@ public class ReporteExtravioService {
     }
 
 
+
+    /**
+     * Recupera los reportes cerrados creados por
+     * el usuario autenticado.
+     *
+     * Los resultados se ordenan desde el cierre
+     * más reciente.
+     *
+     * @return lista resumida de reportes cerrados
+     */
+    @Transactional(readOnly = true)
+    public List<ReporteExtravioResumenDTO> listarMisCerrados() {
+
+        UUID usuarioId = usuarioActual.obtenerUsuarioId();
+
+        return repository
+                .findByCreadoPorUsuarioIdAndEstadoInOrderByCerradoEnDesc(
+                        usuarioId,
+                        List.of(
+                                EstadoReporteExtravio.ENCONTRADA,
+                                EstadoReporteExtravio.CANCELADO
+                        )
+                )
+                .stream()
+                .map(reporte -> mapper.toResumenDTO(
+                        reporte,
+                        null,
+                        null
+                ))
+                .toList();
+    }
+
+
+
     /**
      * Consulta la información permitida de un
-     * reporte de extravío.
+     * reporte de extravío activo o cerrado.
      *
      * @param id identificador del reporte
-     * @return detalle vigente del reporte
+     * @return detalle del reporte
      */
     @Transactional(readOnly = true)
     public ReporteExtravioDetalleDTO consultarDetalle(UUID id) {
 
-        usuarioActual.obtenerUsuarioId();
+        UUID usuarioId = usuarioActual.obtenerUsuarioId();
 
         ReporteExtravio reporte = buscarReporte(id);
 
+        boolean activo =
+                reporte.getEstado() == EstadoReporteExtravio.ACTIVO;
+
+        // Los reportes cerrados quedan disponibles
+        // únicamente para su creador o responsable vigente.
+        if (!activo
+                && !usuarioId.equals(reporte.getCreadoPorUsuarioId())
+                && !permisos.esResponsable(reporte.getMascotaId())) {
+
+            throw error(404, "REPORTE_NO_ENCONTRADO",
+                    "El reporte de extravío no está disponible.");
+        }
+
         boolean puedeEditar =
-                reporte.getEstado() == EstadoReporteExtravio.ACTIVO
-                        && permisos.esResponsable(
+                activo && permisos.esResponsable(
                         reporte.getMascotaId()
                 );
 
@@ -247,6 +295,7 @@ public class ReporteExtravioService {
                 puedeEditar
         );
     }
+
 
 
     /**
@@ -334,6 +383,124 @@ public class ReporteExtravioService {
                 true
         );
     }
+
+
+
+
+    /**
+     * Cierra un reporte de extravío activo por solicitud
+     * del responsable autorizado de la mascota.
+     *
+     * Conserva la información histórica del reporte
+     * y cancela su trabajo pendiente de avisos.
+     *
+     * @param id identificador del reporte
+     * @param dto datos y versión esperada del cierre
+     * @return detalle del reporte cerrado
+     */
+    @Transactional
+    public ReporteExtravioDetalleDTO cerrar(
+            UUID id,
+            CerrarReporteExtravioDTO dto
+    ) {
+        UUID usuarioId = usuarioActual.obtenerUsuarioId();
+
+        ReporteExtravio reporte = buscarReporte(id);
+
+        // Comprueba la responsabilidad vigente.
+        mascotas.comprobarResponsable(
+                reporte.getMascotaId()
+        );
+
+        // Valida el estado actual del reporte.
+        if (reporte.getEstado() != EstadoReporteExtravio.ACTIVO) {
+
+            throw error(409, "CONFLICTO",
+                    "El reporte ya se encuentra cerrado.");
+        }
+
+        // Valida los datos requeridos.
+        if (dto == null || dto.version() == null
+                || dto.version() < 0) {
+
+            throw error(400, "VALIDACION",
+                    "La versión del reporte es obligatoria "
+                            + "y debe ser válida.");
+        }
+
+        // Evita sobrescribir modificaciones concurrentes.
+        if (!Objects.equals(
+                reporte.getVersion(),
+                dto.version())) {
+
+            throw error(409, "CONFLICTO_VERSION",
+                    "El reporte fue modificado. "
+                            + "Consultá nuevamente su información.");
+        }
+
+        // Solo se permiten estados de cierre.
+        if (dto.estado() != EstadoReporteExtravio.ENCONTRADA
+                && dto.estado() != EstadoReporteExtravio.CANCELADO) {
+
+            throw error(400, "VALIDACION",
+                    "Debés seleccionar un estado de cierre válido.");
+        }
+
+        // Normaliza el motivo del cierre.
+        String motivo = dto.motivoCierre() == null
+                ? ""
+                : dto.motivoCierre().strip();
+
+        // Valida la longitud del motivo.
+        if (motivo.length() > 500) {
+
+            throw error(400, "VALIDACION",
+                    "El motivo del cierre no puede superar "
+                            + "los 500 caracteres.");
+        }
+
+        // La cancelación requiere una justificación.
+        if (dto.estado() == EstadoReporteExtravio.CANCELADO
+                && motivo.isBlank()) {
+
+            throw error(400, "VALIDACION",
+                    "Debés indicar el motivo de la cancelación.");
+        }
+
+        // Registra un motivo predeterminado si fue encontrada.
+        if (dto.estado() == EstadoReporteExtravio.ENCONTRADA
+                && motivo.isBlank()) {
+
+            motivo = "Mascota encontrada.";
+        }
+
+        Instant ahora = Instant.now()
+                .truncatedTo(ChronoUnit.MICROS);
+
+        // Registra la información del cierre.
+        reporte.setEstado(dto.estado());
+        reporte.setCerradoEn(ahora);
+        reporte.setCerradoPorUsuarioId(usuarioId);
+        reporte.setMotivoCierre(motivo);
+        reporte.setActualizadoEn(ahora);
+
+        // Persiste el cierre y comprueba la versión.
+        ReporteExtravio cerrado =
+                repository.saveAndFlush(reporte);
+
+        // Cancela el trabajo pendiente de avisos.
+        trabajoAviso.cancelarPendiente(cerrado.getId());
+
+        // Un reporte cerrado no permite nuevas ediciones.
+        return mapper.toDetalleDTO(
+                cerrado,
+                null,
+                null,
+                false
+        );
+    }
+
+
 
 
     /**

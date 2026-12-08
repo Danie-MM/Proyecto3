@@ -36,4 +36,25 @@ public class TrabajoAvisoRepository {
                 reporteId
         );
     }
+
+    /**
+     * Cancela el trabajo pendiente asociado a un reporte
+     * de extravío que ha sido cerrado.
+     *
+     * Conserva el historial y los intentos registrados.
+     *
+     * @param reporteId identificador del reporte de extravío
+     */
+    public void cancelarPendiente(UUID reporteId) {
+
+        jdbc.update("""
+                UPDATE reporte_extravio_trabajo_aviso
+                SET estado = 'CANCELADO',
+                    actualizado_en = CURRENT_TIMESTAMP
+                WHERE reporte_id = ?
+                  AND estado = 'PENDIENTE'
+                """,
+                reporteId
+        );
+    }
 }

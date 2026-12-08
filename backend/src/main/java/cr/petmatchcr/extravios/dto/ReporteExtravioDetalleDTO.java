@@ -1,3 +1,4 @@
+
 package cr.petmatchcr.extravios.dto;
 
 import cr.petmatchcr.extravios.model.EstadoReporteExtravio;
@@ -9,7 +10,7 @@ import java.util.UUID;
 
 /**
  * Información permitida para consultar el detalle
- * vigente de un reporte de extravío.
+ * vigente o cerrado de un reporte de extravío.
  */
 public record ReporteExtravioDetalleDTO(
 
@@ -40,6 +41,8 @@ public record ReporteExtravioDetalleDTO(
         Instant actualizadoEn,
 
         Instant cerradoEn,
+
+        String motivoCierre,
 
         boolean puedeEditar,
 
