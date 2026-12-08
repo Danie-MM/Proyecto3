@@ -1,4 +1,3 @@
-
 /** Medios de contacto permitidos para publicar un reporte. */
 export type MedioContacto = 'CORREO' | 'TELEFONO';
 
@@ -48,7 +47,7 @@ export interface ReporteExtravio {
 // C-03: Consulta y actualización de reportes de extravío
 // ======================================================
 
-/** Información resumida para el listado de reportes activos. */
+/** Información resumida para el listado de reportes activos y cerrados. */
 export interface ReporteExtravioResumen {
   id: string;
   mascotaId: string;
@@ -75,6 +74,7 @@ export interface ReporteExtravioDetalle {
   creadoEn: string;
   actualizadoEn: string;
   cerradoEn: string | null;
+  motivoCierre: string | null;
   puedeEditar: boolean;
   version: number;
 }
@@ -89,5 +89,21 @@ export interface ActualizarReporteExtravio {
   contacto?: string;
   autorizaContacto?: boolean;
   motivoAdministrativo?: string;
+  version: number;
+}
+
+// ======================================================
+// C-06: Cierre de reportes de extravío
+// ======================================================
+
+/** Estados permitidos al cerrar un reporte. */
+export type EstadoCierreReporteExtravio =
+  | 'ENCONTRADA'
+  | 'CANCELADO';
+
+/** Datos enviados al backend para cerrar un reporte. */
+export interface CerrarReporteExtravio {
+  estado: EstadoCierreReporteExtravio;
+  motivoCierre?: string | null;
   version: number;
 }

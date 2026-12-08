@@ -1,4 +1,3 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable, tap, timeout } from 'rxjs';
@@ -10,10 +9,14 @@ import {
   ReporteExtravio,
   ReporteExtravioResumen,
   ReporteExtravioDetalle,
-  ActualizarReporteExtravio
+  ActualizarReporteExtravio,
+  CerrarReporteExtravio
 } from './reporte-extravio.model';
 
-/** Gestiona la publicación, consulta y actualización de reportes de extravío. */
+/**
+ * Gestiona la publicación, consulta, actualización
+ * y cierre de reportes de extravío.
+ */
 @Injectable()
 export class ReporteExtravioService {
 
@@ -91,6 +94,36 @@ export class ReporteExtravioService {
     return this.escrituras.enviar<ReporteExtravioDetalle>(
       'PATCH',
       `${this.ruta}/${encodeURIComponent(id)}`,
+      datos
+    );
+  }
+
+  // ======================================================
+  // C-06: Cierre e historial de reportes
+  // ======================================================
+
+  /** Consulta el historial de reportes cerrados del usuario actual. */
+  listarMisCerrados(): Observable<ReporteExtravioResumen[]> {
+
+    return this.http.get<ReporteExtravioResumen[]>(
+      `${this.ruta}/mis-cerrados`
+    ).pipe(
+      timeout(15000)
+    );
+  }
+
+  /**
+   * Cierra un reporte como ENCONTRADA o CANCELADO,
+   * utilizando su versión vigente.
+   */
+  cerrar(
+    id: string,
+    datos: CerrarReporteExtravio
+  ): Observable<ReporteExtravioDetalle> {
+
+    return this.escrituras.enviar<ReporteExtravioDetalle>(
+      'PATCH',
+      `${this.ruta}/${encodeURIComponent(id)}/cierre`,
       datos
     );
   }

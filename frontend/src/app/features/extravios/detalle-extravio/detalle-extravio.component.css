@@ -1,4 +1,3 @@
-
 @import '../extravios-tokens.css';
 
 :host {
@@ -8,9 +7,11 @@
   color: #233C4B;
 }
 
-/* Contenedor principal */
+/* ======================================================
+   Contenedor principal
+   ====================================================== */
 
-.extravios-contenedor {
+.pagina-detalle-extravio {
   max-width: 1000px;
   margin: 0 auto;
   padding: 32px 24px;
@@ -18,7 +19,7 @@
 
 /* Encabezado de página */
 
-.encabezado {
+.encabezado-pagina {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,7 +27,7 @@
   margin-bottom: 28px;
 }
 
-.etiqueta-modulo {
+.etiqueta-seccion {
   display: inline-block;
   padding: 5px 12px;
   border-radius: 20px;
@@ -38,19 +39,21 @@
   letter-spacing: 0.5px;
 }
 
-.encabezado h1 {
+.encabezado-pagina h1 {
   margin: 12px 0 8px;
   font-size: 30px;
   font-weight: 700;
 }
 
-.encabezado p {
+.encabezado-pagina p {
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
 }
 
-/* Tarjetas */
+/* ======================================================
+   Tarjetas
+   ====================================================== */
 
 .tarjeta {
   margin-bottom: 20px;
@@ -95,12 +98,15 @@
   font-size: 13px;
 }
 
-/* Estados del reporte */
+/* ======================================================
+   Estados del reporte
+   ====================================================== */
 
 .estado-reporte {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  gap: 7px;
   padding: 6px 12px;
   border-radius: 20px;
   background: #E5E7EB;
@@ -115,8 +121,8 @@
 }
 
 .estado-encontrada {
-  background: #E8F4EC;
-  color: #216E45;
+  background: #E3EFF7;
+  color: #245B78;
 }
 
 .estado-cancelado {
@@ -162,7 +168,9 @@
   overflow-wrap: anywhere;
 }
 
-/* Mapa Leaflet de solo consulta */
+/* ======================================================
+   C-03: Mapa Leaflet de solo consulta
+   ====================================================== */
 
 .mapa-detalle {
   position: relative;
@@ -222,11 +230,20 @@
   line-height: 1.6;
 }
 
-/* Reporte cerrado */
+/* ======================================================
+   C-06: Información histórica del reporte cerrado
+   ====================================================== */
 
 .aviso-reporte-cerrado {
   border-color: #CCD8E2;
+  border-left: 4px solid #245B78;
   background: #F5F8FC;
+}
+
+.aviso-reporte-cerrado h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .aviso-reporte-cerrado p {
@@ -235,13 +252,31 @@
   line-height: 1.6;
 }
 
-/* Botones */
+.motivo-cierre-historico {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border: 1px solid #CCD8E2;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.motivo-cierre-historico dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ======================================================
+   Botones
+   ====================================================== */
 
 .boton-primario,
-.boton-secundario {
+.boton-secundario,
+.boton-cierre,
+.boton-confirmar-cierre {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   box-sizing: border-box;
   min-height: 44px;
   padding: 12px 20px;
@@ -275,13 +310,39 @@
   background: #F2C5B7;
 }
 
+/* C-06: Botón de cierre */
+
+.boton-cierre {
+  border-color: #216E45;
+  background: #E8F4EC;
+  color: #216E45;
+}
+
+.boton-cierre:hover:not(:disabled) {
+  background: #D1E8D9;
+}
+
+/* C-06: Confirmación del cierre */
+
+.boton-confirmar-cierre {
+  background: #245B78;
+  color: #FFFFFF;
+}
+
+.boton-confirmar-cierre:hover:not(:disabled) {
+  background: #19445C;
+}
+
 .boton-primario:focus-visible,
-.boton-secundario:focus-visible {
+.boton-secundario:focus-visible,
+.boton-cierre:focus-visible,
+.boton-confirmar-cierre:focus-visible {
   outline: 3px solid #7C6349;
   outline-offset: 3px;
 }
 
 button:disabled {
+  border-color: #CCD8E2;
   background: #E5E7EB;
   color: #5B616B;
   cursor: not-allowed;
@@ -296,7 +357,9 @@ button:disabled {
   gap: 12px;
 }
 
-/* Estados de carga y error */
+/* ======================================================
+   Estados de carga, error y éxito
+   ====================================================== */
 
 .estado-carga,
 .estado-error {
@@ -327,9 +390,35 @@ button:disabled {
   line-height: 1.6;
 }
 
+/* C-06: Confirmación exitosa */
+
+.estado-exito {
+  border-color: #A8D5B7;
+  border-left: 4px solid #216E45;
+  background: #E8F4EC;
+  color: #216E45;
+}
+
+.estado-exito h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.estado-exito p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 /* Indicador de carga */
 
 .indicador-carga {
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
   width: 32px;
   height: 32px;
   border: 4px solid #CCD8E2;
@@ -344,21 +433,271 @@ button:disabled {
   }
 }
 
-/* Diseño adaptable: tablet */
+/* ======================================================
+   C-06: Formulario de cierre
+   ====================================================== */
+
+.formulario-cierre {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  color: #233C4B;
+  text-align: left;
+}
+
+/* Grupo de opciones */
+
+.opciones-cierre {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.opciones-cierre legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #233C4B;
+}
+
+/* Opciones de estado final */
+
+.opcion-cierre {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #CCD8E2;
+  border-radius: 10px;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.opcion-cierre:hover {
+  border-color: #245B78;
+  background: #F5F8FC;
+}
+
+.opcion-cierre-seleccionada {
+  border-color: #245B78;
+  background: #E3EFF7;
+  box-shadow: inset 0 0 0 1px #245B78;
+}
+
+.opcion-cierre:focus-within {
+  outline: 3px solid #7C6349;
+  outline-offset: 2px;
+}
+
+.opcion-cierre input[type="radio"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #245B78;
+  cursor: pointer;
+}
+
+.contenido-opcion-cierre {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.contenido-opcion-cierre strong {
+  color: #233C4B;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.contenido-opcion-cierre > span {
+  color: #5B616B;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.opciones-cierre:disabled .opcion-cierre {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.opciones-cierre:disabled input {
+  cursor: not-allowed;
+}
+
+/* ======================================================
+   C-06: Campo de motivo
+   ====================================================== */
+
+.campo-cierre {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.campo-cierre label {
+  color: #233C4B;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.campo-cierre label .texto-secundario {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.campo-obligatorio {
+  color: #B42318;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.campo-cierre textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 110px;
+  max-height: 260px;
+  padding: 12px 14px;
+  border: 1px solid #CCD8E2;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #233C4B;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.campo-cierre textarea::placeholder {
+  color: #5B616B;
+}
+
+.campo-cierre textarea:focus {
+  border-color: #245B78;
+  outline: 2px solid #245B78;
+  outline-offset: 1px;
+}
+
+.campo-cierre textarea:disabled {
+  background: #F5F8FC;
+  color: #5B616B;
+  cursor: not-allowed;
+}
+
+/* Ayuda y contador de caracteres */
+
+.pie-campo-cierre {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pie-campo-cierre small {
+  color: #5B616B;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.contador-caracteres {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ======================================================
+   C-06: Advertencias y errores del formulario
+   ====================================================== */
+
+.aviso-cierre {
+  padding: 14px 16px;
+  border: 1px solid #E4C477;
+  border-left: 4px solid #825600;
+  border-radius: 8px;
+  background: #FFF4D6;
+  color: #825600;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.aviso-cierre strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.aviso-cierre p {
+  margin: 0;
+}
+
+.aviso-cierre p + p {
+  margin-top: 8px;
+}
+
+.error-formulario-cierre {
+  padding: 12px 14px;
+  border: 1px solid #E29782;
+  border-left: 4px solid #B42318;
+  border-radius: 8px;
+  background: #FDECE9;
+  color: #B42318;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Estado de procesamiento */
+
+.estado-procesando-cierre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  color: #245B78;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.estado-procesando-cierre .indicador-carga {
+  width: 22px;
+  height: 22px;
+  border-width: 3px;
+}
+
+/* ======================================================
+   Diseño adaptable: tablet
+   ====================================================== */
 
 @media (max-width: 768px) {
 
-  .extravios-contenedor {
+  .pagina-detalle-extravio {
     padding: 24px 16px;
   }
 
-  .encabezado {
+  .encabezado-pagina {
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
 
-  .encabezado h1 {
+  .encabezado-pagina h1 {
     font-size: 26px;
   }
 
@@ -373,17 +712,27 @@ button:disabled {
   .mapa-detalle {
     height: 300px;
   }
+
+  .formulario-cierre {
+    gap: 16px;
+  }
+
+  .opcion-cierre {
+    padding: 14px;
+  }
 }
 
-/* Diseño adaptable: dispositivos móviles */
+/* ======================================================
+   Diseño adaptable: dispositivos móviles
+   ====================================================== */
 
 @media (max-width: 480px) {
 
-  .extravios-contenedor {
+  .pagina-detalle-extravio {
     padding: 16px 12px;
   }
 
-  .encabezado h1 {
+  .encabezado-pagina h1 {
     font-size: 23px;
   }
 
@@ -411,16 +760,49 @@ button:disabled {
   }
 
   .acciones-reporte .boton-primario,
-  .acciones-reporte .boton-secundario {
+  .acciones-reporte .boton-secundario,
+  .acciones-reporte .boton-cierre {
     width: 100%;
   }
 
   .mapa-detalle {
     height: 250px;
   }
+
+  .formulario-cierre {
+    gap: 14px;
+  }
+
+  .opcion-cierre {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .campo-cierre textarea {
+    min-height: 100px;
+    font-size: 16px;
+  }
+
+  .motivo-cierre-historico {
+    padding: 12px;
+  }
+
+  .aviso-cierre {
+    padding: 12px;
+  }
+
+  .estado-exito h2 {
+    font-size: 18px;
+  }
+
+  .boton-confirmar-cierre {
+    width: 100%;
+  }
 }
 
-/* Accesibilidad: reducción de movimiento */
+/* ======================================================
+   Accesibilidad: reducción de movimiento
+   ====================================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -429,7 +811,10 @@ button:disabled {
   }
 
   .boton-primario,
-  .boton-secundario {
+  .boton-secundario,
+  .boton-cierre,
+  .boton-confirmar-cierre,
+  .opcion-cierre {
     transition: none;
   }
 }

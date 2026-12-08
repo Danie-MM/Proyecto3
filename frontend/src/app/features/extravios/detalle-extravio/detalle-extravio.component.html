@@ -1,14 +1,18 @@
+<main class="pagina-detalle-extravio">
 
-<main class="extravios-contenedor">
-
-  <header class="encabezado">
+  <header class="encabezado-pagina">
 
     <div>
-      <span class="etiqueta-modulo">Extravíos</span>
+
+      <span class="etiqueta-seccion">Extravíos</span>
 
       <h1>Detalle del reporte</h1>
 
-      <p>Consultá la información vigente del extravío.</p>
+      <p>
+        Consultá la información del reporte de extravío
+        y las acciones disponibles.
+      </p>
+
     </div>
 
     <a
@@ -25,7 +29,10 @@
 
     <section class="tarjeta estado-carga" role="status">
 
-      <span class="indicador-carga" aria-hidden="true"></span>
+      <span
+        class="indicador-carga"
+        aria-hidden="true">
+      </span>
 
       <p>Cargando información del reporte...</p>
 
@@ -52,9 +59,59 @@
 
   } @else {
 
-    <!-- Información del reporte -->
-
     @if (reporte; as detalle) {
+
+      <!-- C-06: Confirmación de cierre exitoso -->
+
+      @if (mensajeExitoCierre) {
+
+        <section
+          class="tarjeta estado-exito"
+          role="status"
+          aria-live="polite">
+
+          <h2>
+            <span aria-hidden="true">✓</span>
+            Reporte cerrado correctamente
+          </h2>
+
+          <p>{{ mensajeExitoCierre }}</p>
+
+        </section>
+
+      }
+
+      <!-- C-06: Conflictos y resultados inciertos -->
+
+      @if (errorCierre && !modalCierreAbierto) {
+
+        <section
+          class="tarjeta estado-error"
+          role="alert">
+
+          <h2>No fue posible confirmar el cierre</h2>
+
+          <p>{{ errorCierre }}</p>
+
+          @if (conflictoCierre || cierreIncierto) {
+
+            <button
+              type="button"
+              class="boton-secundario"
+              [disabled]="cargando || cerrando"
+              (click)="cargarDetalle()">
+
+              Actualizar información
+
+            </button>
+
+          }
+
+        </section>
+
+      }
+
+      <!-- Información del reporte -->
 
       <section class="tarjeta">
 
@@ -76,6 +133,20 @@
             [class.estado-encontrada]="detalle.estado === 'ENCONTRADA'"
             [class.estado-cancelado]="detalle.estado === 'CANCELADO'">
 
+            @if (detalle.estado === 'ACTIVO') {
+
+              <span aria-hidden="true">●</span>
+
+            } @else if (detalle.estado === 'ENCONTRADA') {
+
+              <span aria-hidden="true">✓</span>
+
+            } @else if (detalle.estado === 'CANCELADO') {
+
+              <span aria-hidden="true">✕</span>
+
+            }
+
             {{ obtenerEstado(detalle.estado) }}
 
           </span>
@@ -85,40 +156,55 @@
         <dl class="informacion-grid">
 
           <div class="campo-informacion">
+
             <dt>Especie</dt>
+
             <dd>
               {{ detalle.especie || 'Información no disponible' }}
             </dd>
+
           </div>
 
           <div class="campo-informacion">
+
             <dt>Fecha de extravío</dt>
+
             <dd>
               {{ detalle.fechaExtravio | date:'dd/MM/yyyy HH:mm':'-0600' }}
             </dd>
+
           </div>
 
           <div class="campo-informacion">
+
             <dt>Fecha de publicación</dt>
+
             <dd>
               {{ detalle.creadoEn | date:'dd/MM/yyyy HH:mm':'-0600' }}
             </dd>
+
           </div>
 
           <div class="campo-informacion">
+
             <dt>Última actualización</dt>
+
             <dd>
               {{ detalle.actualizadoEn | date:'dd/MM/yyyy HH:mm':'-0600' }}
             </dd>
+
           </div>
 
           @if (detalle.cerradoEn) {
 
             <div class="campo-informacion">
+
               <dt>Fecha de cierre</dt>
+
               <dd>
                 {{ detalle.cerradoEn | date:'dd/MM/yyyy HH:mm':'-0600' }}
               </dd>
+
             </div>
 
           }
@@ -181,13 +267,23 @@
           <dl class="informacion-grid">
 
             <div class="campo-informacion">
+
               <dt>Latitud</dt>
-              <dd>{{ detalle.latitud | number:'1.6-6' }}</dd>
+
+              <dd>
+                {{ detalle.latitud | number:'1.6-6' }}
+              </dd>
+
             </div>
 
             <div class="campo-informacion">
+
               <dt>Longitud</dt>
-              <dd>{{ detalle.longitud | number:'1.6-6' }}</dd>
+
+              <dd>
+                {{ detalle.longitud | number:'1.6-6' }}
+              </dd>
+
             </div>
 
           </dl>
@@ -241,14 +337,82 @@
 
       } @else {
 
+        <!-- C-06: Información histórica del cierre -->
+
         <section class="tarjeta aviso-reporte-cerrado">
 
-          <h2>Reporte cerrado</h2>
+          <h2>
+            <span aria-hidden="true">✓</span>
+            Reporte cerrado
+          </h2>
 
-          <p>
-            Este reporte ya no se encuentra activo.
-            La ubicación y los datos de contacto no se muestran.
-          </p>
+          @if (detalle.estado === 'ENCONTRADA') {
+
+            <p>
+              La mascota fue marcada como encontrada.
+              Este reporte ya no aparece en el listado
+              de extravíos activos.
+            </p>
+
+          } @else if (detalle.estado === 'CANCELADO') {
+
+            <p>
+              El reporte fue cancelado y ya no aparece
+              en el listado de extravíos activos.
+            </p>
+
+          }
+
+          <dl class="informacion-grid">
+
+            <div class="campo-informacion">
+
+              <dt>Estado final</dt>
+
+              <dd>
+                {{ obtenerEstado(detalle.estado) }}
+              </dd>
+
+            </div>
+
+            <div class="campo-informacion">
+
+              <dt>Fecha de cierre</dt>
+
+              <dd>
+
+                @if (detalle.cerradoEn) {
+
+                  {{ detalle.cerradoEn | date:'dd/MM/yyyy HH:mm':'-0600' }}
+
+                } @else {
+
+                  Información no disponible
+
+                }
+
+              </dd>
+
+            </div>
+
+            <div class="campo-informacion motivo-cierre-historico">
+
+              <dt>Motivo del cierre</dt>
+
+              <dd class="descripcion-extravio">
+                {{ detalle.motivoCierre || 'No se registró un motivo.' }}
+              </dd>
+
+            </div>
+
+          </dl>
+
+          <div class="aviso-privacidad">
+
+            La ubicación y los datos de contacto
+            no se muestran en reportes cerrados.
+
+          </div>
 
         </section>
 
@@ -259,16 +423,22 @@
       <section class="tarjeta acciones-reporte">
 
         <a
+          #retornoListado
           routerLink="/reportes-extravio"
           class="boton-secundario">
+
           Volver al listado
+
         </a>
 
         <button
           type="button"
           class="boton-secundario"
+          [disabled]="cargando || cerrando"
           (click)="cargarDetalle()">
+
           Actualizar información
+
         </button>
 
         @if (puedeEditar) {
@@ -276,12 +446,257 @@
           <a
             [routerLink]="['/reportes-extravio', detalle.id, 'editar']"
             class="boton-primario">
+
             Editar reporte
+
           </a>
 
         }
 
+        @if (
+          detalle.estado === 'ACTIVO' &&
+          detalle.puedeEditar
+        ) {
+
+          <button
+            type="button"
+            class="boton-cierre"
+            [disabled]="!puedeCerrar"
+            (click)="abrirModalCierre()">
+
+            <span aria-hidden="true">✓</span>
+
+            Cerrar reporte
+
+          </button>
+
+        }
+
       </section>
+
+      <!-- C-06: Modal de confirmación de cierre -->
+
+      <app-confirmacion-modal
+        [abierta]="modalCierreAbierto"
+        titulo="Cerrar reporte de extravío"
+        descripcion="Seleccioná el motivo por el cual deseás finalizar este reporte."
+        tamano="md"
+        [ocupado]="cerrando"
+        [retornoAlternativo]="retornoListado"
+        (cancelada)="cancelarCierre()">
+
+        <div class="formulario-cierre">
+
+          <!-- Selección del estado final -->
+
+          <fieldset
+            class="opciones-cierre"
+            [disabled]="cerrando">
+
+            <legend>Estado final del reporte</legend>
+
+            <label
+              class="opcion-cierre"
+              [class.opcion-cierre-seleccionada]="estadoCierre === 'ENCONTRADA'">
+
+              <input
+                type="radio"
+                name="estadoCierre"
+                value="ENCONTRADA"
+                [(ngModel)]="estadoCierre"
+                (ngModelChange)="alCambiarDatosCierre()">
+
+              <span class="contenido-opcion-cierre">
+
+                <strong>
+                  <span aria-hidden="true">✓</span>
+                  Mascota encontrada
+                </strong>
+
+                <span>
+                  La mascota fue localizada o regresó a casa.
+                </span>
+
+              </span>
+
+            </label>
+
+            <label
+              class="opcion-cierre"
+              [class.opcion-cierre-seleccionada]="estadoCierre === 'CANCELADO'">
+
+              <input
+                type="radio"
+                name="estadoCierre"
+                value="CANCELADO"
+                [(ngModel)]="estadoCierre"
+                (ngModelChange)="alCambiarDatosCierre()">
+
+              <span class="contenido-opcion-cierre">
+
+                <strong>
+                  <span aria-hidden="true">✕</span>
+                  Cancelar reporte
+                </strong>
+
+                <span>
+                  El reporte fue publicado por error
+                  o ya no corresponde mantenerlo activo.
+                </span>
+
+              </span>
+
+            </label>
+
+          </fieldset>
+
+          <!-- Motivo del cierre -->
+
+          <div class="campo-cierre">
+
+            <label for="motivo-cierre">
+
+              Motivo del cierre
+
+              @if (requiereMotivoCierre) {
+
+                <span class="campo-obligatorio">
+                  (obligatorio)
+                </span>
+
+              } @else {
+
+                <span class="texto-secundario">
+                  (opcional)
+                </span>
+
+              }
+
+            </label>
+
+            <textarea
+              id="motivo-cierre"
+              name="motivoCierre"
+              rows="4"
+              [(ngModel)]="motivoCierre"
+              [maxlength]="maximoMotivoCierre"
+              [required]="requiereMotivoCierre"
+              [disabled]="cerrando"
+              aria-describedby="ayuda-motivo-cierre contador-motivo-cierre"
+              placeholder="Describí brevemente el motivo del cierre..."
+              (ngModelChange)="alCambiarDatosCierre()">
+            </textarea>
+
+            <div class="pie-campo-cierre">
+
+              <small id="ayuda-motivo-cierre">
+
+                @if (requiereMotivoCierre) {
+
+                  Debés indicar el motivo de la cancelación.
+
+                } @else {
+
+                  Podés dejar este campo vacío.
+
+                }
+
+              </small>
+
+              <small
+                id="contador-motivo-cierre"
+                class="contador-caracteres">
+
+                {{ caracteresMotivoCierre }}/{{ maximoMotivoCierre }}
+
+              </small>
+
+            </div>
+
+          </div>
+
+          <!-- Consecuencias del cierre -->
+
+          <div class="aviso-cierre">
+
+            <strong>Importante</strong>
+
+            <p>
+              Al confirmar, el reporte dejará de aparecer
+              entre los extravíos activos y no podrá
+              editarse ni reabrirse desde esta pantalla.
+            </p>
+
+            <p>
+              Esta acción no modifica la disponibilidad
+              de adopción de la mascota.
+            </p>
+
+          </div>
+
+          <!-- Errores de validación o respuesta -->
+
+          @if (errorCierre && modalCierreAbierto) {
+
+            <div
+              class="error-formulario-cierre"
+              role="alert">
+
+              {{ errorCierre }}
+
+            </div>
+
+          }
+
+          @if (cerrando) {
+
+            <div
+              class="estado-procesando-cierre"
+              role="status"
+              aria-live="polite">
+
+              <span
+                class="indicador-carga"
+                aria-hidden="true">
+              </span>
+
+              Procesando el cierre del reporte...
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- Acción de confirmación proyectada en el modal -->
+
+        <div accionesModal>
+
+          <button
+            type="button"
+            class="boton-confirmar-cierre"
+            [disabled]="
+              cerrando ||
+              !puedeCerrar ||
+              !formularioCierreValido
+            "
+            (click)="confirmarCierre()">
+
+            @if (cerrando) {
+
+              Cerrando reporte...
+
+            } @else {
+
+              Confirmar cierre
+
+            }
+
+          </button>
+
+        </div>
+
+      </app-confirmacion-modal>
 
     }
 

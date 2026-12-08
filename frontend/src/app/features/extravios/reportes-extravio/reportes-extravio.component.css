@@ -1,4 +1,3 @@
-
 @import '../extravios-tokens.css';
 
 :host {
@@ -8,7 +7,9 @@
   color: #233C4B;
 }
 
-/* Contenedor principal */
+/* ======================================================
+   Contenedor principal
+   ====================================================== */
 
 .extravios-contenedor {
   max-width: 1200px;
@@ -50,7 +51,101 @@
   line-height: 1.6;
 }
 
-/* Contenedor del listado */
+/* ======================================================
+   C-06: Selector de vista
+   ====================================================== */
+
+.selector-vista-reportes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 8px;
+  border: 1px solid #CCD8E2;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.boton-vista {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #5B616B;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.boton-vista:hover:not(.vista-seleccionada) {
+  border-color: #CCD8E2;
+  background: #F5F8FC;
+  color: #245B78;
+}
+
+.boton-vista.vista-seleccionada {
+  border-color: #245B78;
+  background: #245B78;
+  color: #FFFFFF;
+}
+
+.boton-vista:focus-visible {
+  outline: 3px solid #7C6349;
+  outline-offset: 3px;
+}
+
+.boton-vista span {
+  flex-shrink: 0;
+}
+
+/* ======================================================
+   C-06: Aviso de historial privado
+   ====================================================== */
+
+.aviso-historial {
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border: 1px solid #CCD8E2;
+  border-left: 4px solid #245B78;
+  border-radius: 10px;
+  background: #E3EFF7;
+  color: #233C4B;
+}
+
+.aviso-historial strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #245B78;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.aviso-historial p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.aviso-historial p + p {
+  margin-top: 8px;
+}
+
+/* ======================================================
+   Contenedor del listado
+   ====================================================== */
 
 .tarjeta {
   padding: 24px;
@@ -79,7 +174,9 @@
   color: #5B616B;
 }
 
-/* Botones */
+/* ======================================================
+   Botones
+   ====================================================== */
 
 .boton-primario,
 .boton-secundario {
@@ -131,7 +228,9 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Distribución de reportes */
+/* ======================================================
+   Distribución de reportes
+   ====================================================== */
 
 .reportes-grid {
   display: grid;
@@ -152,8 +251,9 @@ button:disabled {
   border: 1px solid #CCD8E2;
   border-radius: 12px;
   background: #FFFFFF;
-  transition: box-shadow 0.2s ease,
-              border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .reporte-tarjeta:hover {
@@ -161,8 +261,18 @@ button:disabled {
   box-shadow: 0 4px 12px rgba(35, 60, 75, 0.08);
 }
 
+/* C-06: Tarjeta de reporte cerrado */
+
+.reporte-tarjeta-cerrado {
+  border-left: 4px solid #245B78;
+  background: #FAFCFE;
+}
+
+/* Encabezado de la tarjeta */
+
 .reporte-encabezado {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
@@ -171,27 +281,52 @@ button:disabled {
 }
 
 .reporte-encabezado h3 {
+  flex: 1 1 120px;
+  min-width: 0;
   margin: 0;
   font-size: 18px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-/* Estado del reporte */
+/* ======================================================
+   Estados del reporte
+   ====================================================== */
 
-.estado-activo {
+.estado-reporte {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
   padding: 5px 10px;
   border-radius: 20px;
-  background: #E8F4EC;
-  color: #216E45;
+  background: #E5E7EB;
+  color: #5B616B;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.5;
 }
 
-/* Información del reporte */
+.estado-activo {
+  background: #E8F4EC;
+  color: #216E45;
+}
+
+.estado-encontrada {
+  background: #E3EFF7;
+  color: #245B78;
+}
+
+.estado-cancelado {
+  background: #E5E7EB;
+  color: #5B616B;
+}
+
+/* ======================================================
+   Información del reporte
+   ====================================================== */
 
 .reporte-informacion {
   display: grid;
@@ -214,6 +349,33 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+/* ======================================================
+   C-06: Información complementaria del reporte cerrado
+   ====================================================== */
+
+.aviso-tarjeta-cerrada {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #CCD8E2;
+  border-radius: 8px;
+  background: #F5F8FC;
+  color: #5B616B;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.aviso-tarjeta-cerrada > span:first-child {
+  flex-shrink: 0;
+  color: #245B78;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Acciones del reporte */
+
 .reporte-acciones {
   margin-top: auto;
   padding-top: 16px;
@@ -224,7 +386,9 @@ button:disabled {
   width: 100%;
 }
 
-/* Estados de carga, vacío y error */
+/* ======================================================
+   Estados de carga, vacío y error
+   ====================================================== */
 
 .estado-carga,
 .estado-vacio,
@@ -268,6 +432,9 @@ button:disabled {
 /* Indicador de carga */
 
 .indicador-carga {
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
   width: 32px;
   height: 32px;
   border: 4px solid #CCD8E2;
@@ -282,7 +449,9 @@ button:disabled {
   }
 }
 
-/* Diseño adaptable */
+/* ======================================================
+   Diseño adaptable: tablet
+   ====================================================== */
 
 @media (max-width: 768px) {
 
@@ -303,7 +472,24 @@ button:disabled {
   .tarjeta {
     padding: 20px;
   }
+
+  .selector-vista-reportes {
+    margin-bottom: 20px;
+  }
+
+  .boton-vista {
+    padding: 12px 16px;
+  }
+
+  .aviso-historial {
+    margin-bottom: 20px;
+    padding: 16px;
+  }
 }
+
+/* ======================================================
+   Diseño adaptable: dispositivos móviles
+   ====================================================== */
 
 @media (max-width: 480px) {
 
@@ -328,6 +514,28 @@ button:disabled {
     padding: 16px;
   }
 
+  .selector-vista-reportes {
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+    margin-bottom: 16px;
+  }
+
+  .boton-vista {
+    flex: none;
+    width: 100%;
+    padding: 12px;
+  }
+
+  .aviso-historial {
+    margin-bottom: 16px;
+    padding: 14px;
+  }
+
+  .aviso-historial p {
+    font-size: 13px;
+  }
+
   .reportes-grid {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -337,14 +545,31 @@ button:disabled {
     padding: 16px;
   }
 
+  .reporte-encabezado {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .reporte-encabezado h3 {
+    flex: none;
+  }
+
   .estado-carga,
   .estado-vacio,
   .estado-error {
     padding: 28px 16px;
   }
+
+  .estado-vacio .boton-primario,
+  .estado-vacio .boton-secundario,
+  .estado-error .boton-secundario {
+    width: 100%;
+  }
 }
 
-/* Accesibilidad: reducción de movimiento */
+/* ======================================================
+   Accesibilidad: reducción de movimiento
+   ====================================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -354,7 +579,8 @@ button:disabled {
 
   .reporte-tarjeta,
   .boton-primario,
-  .boton-secundario {
+  .boton-secundario,
+  .boton-vista {
     transition: none;
   }
 }
