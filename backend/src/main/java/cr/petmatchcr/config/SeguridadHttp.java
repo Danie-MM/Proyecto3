@@ -73,7 +73,7 @@ class SeguridadHttp {
                     auth.requestMatchers(HttpMethod.GET, "/api/v1/mascotas/{mascotaId}/publica",
                             "/api/v1/mascotas/{mascotaId}/foto/publica").permitAll();
                     auth.requestMatchers(HttpMethod.POST,
-                            "/api/auth/registro", "/api/auth/login", "/api/auth/reactivar").permitAll();
+                            "/api/auth/registro", "/api/auth/login", "/api/auth/reactivar", "/api/auth/registro-local", "/api/auth/login-local").permitAll();
 
                     if (esDemoB01) {
                         auth.requestMatchers(HttpMethod.GET, "/api/v1/demo-b01/actores").permitAll();
@@ -83,6 +83,8 @@ class SeguridadHttp {
                     if (esEntornoPruebas) {
                         auth.requestMatchers(pruebaPost, pruebaGet).permitAll();
                     }
+
+                    auth.requestMatchers(HttpMethod.GET, "/api/v1/auditoria").hasRole("ADMINISTRADOR");
 
                     auth.anyRequest().authenticated();
                 })

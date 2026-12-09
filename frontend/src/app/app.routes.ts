@@ -1,14 +1,18 @@
+import { auditoriaGuard } from './features/acceso/auditoria/auditoria.guard';
 
 import { Routes } from '@angular/router';
 
 import { Login } from './features/acceso/auth/login/login';
 import { Registro } from './features/acceso/auth/registro/registro';
+import { authGuard } from './features/acceso/auth/guards/auth.guard';
 import { loggedInGuard } from './features/acceso/auth/guards/logged-in.guard';
 import { ComprobarEntornoComponent } from './features/entorno/comprobar-entorno.component';
 import { entradaMascotasGuard, entradaModulosGuard } from './features/mascotas/entrada-mascotas.guard';
 import { CatalogoComponent } from './features/adopciones/catalogo/catalogo/catalogo.component';
 
 export const routes: Routes = [
+  { path: 'solicitudes-refugio', canActivate: [authGuard], loadComponent: () => import('./features/acceso/solicitudes-refugio/solicitudes-refugio.component').then(m => m.SolicitudesRefugioComponent) },
+
   {
     path: 'login',
     component: Login,
@@ -73,6 +77,21 @@ export const routes: Routes = [
     pathMatch: 'full',
     redirectTo: 'login'
   },
+  {
+    path: 'organizaciones',
+    title: 'Mis organizaciones | PetMatchCR',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/acceso/organizaciones/lista/organizaciones')
+      .then(modulo => modulo.Organizaciones)
+  },
+  {
+    path: 'organizaciones/:id',
+    title: 'Miembros | PetMatchCR',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/acceso/organizaciones/miembros/miembros')
+      .then(modulo => modulo.Miembros)
+  },
+  { path: 'auditoria', canActivate: [auditoriaGuard], loadComponent: () => import('./features/acceso/auditoria/auditoria.component').then(m => m.AuditoriaComponent) },
   {
     path: '**',
     redirectTo: 'login'

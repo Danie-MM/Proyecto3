@@ -12,22 +12,51 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
     @if (mostrarNavegacion()) {
       <header class="cabecera">
         <div class="barra">
-          <a class="marca" routerLink="/mascotas"><span class="huella" aria-hidden="true"></span>PetMatchCR</a>
+          <a class="marca" routerLink="/catalogo">
+            <span class="huella" aria-hidden="true"></span>PetMatchCR
+          </a>
+
           <nav aria-label="Secciones de PetMatchCR">
-            <a routerLink="/mascotas" routerLinkActive="actual" ariaCurrentWhenActive="page">Mis mascotas</a>
-            <a routerLink="/catalogo" routerLinkActive="actual" ariaCurrentWhenActive="page">Catálogo</a>
-            <a routerLink="/mi-ubicacion" routerLinkActive="actual" ariaCurrentWhenActive="page">Mi ubicación</a>
-            <a routerLink="/comprobar-entorno" routerLinkActive="actual" ariaCurrentWhenActive="page">Entorno</a>
+            @if (auth.usuarioEnSesion()) { <a routerLink="/mascotas" routerLinkActive="actual"
+               ariaCurrentWhenActive="page">Mis mascotas</a> }
+
+            @if (auth.usuarioEnSesion()) {
+              <a routerLink="/organizaciones" routerLinkActive="actual"
+                 ariaCurrentWhenActive="page">Mis organizaciones</a>
+            }
+
+            <a routerLink="/catalogo" routerLinkActive="actual"
+               ariaCurrentWhenActive="page">Catálogo</a>
+
+            @if (auth.usuarioEnSesion()) { <a routerLink="/mi-ubicacion" routerLinkActive="actual"
+               ariaCurrentWhenActive="page">Mi ubicación</a>
+
+            <a routerLink="/comprobar-entorno" routerLinkActive="actual"
+               ariaCurrentWhenActive="page">Entorno</a> }
+            @if (auth.obtenerToken() && auth.hasRole('ADMINISTRADOR')) {
+              <a routerLink="/auditoria" routerLinkActive="actual"
+                 ariaCurrentWhenActive="page">Auditoría</a>
+            }
+            @if (auth.usuarioEnSesion()) {
+              <a routerLink="/solicitudes-refugio" routerLinkActive="actual">Solicitudes de refugio</a>
+            }
           </nav>
+
           @if (auth.obtenerToken()) {
-            <button class="cuenta" type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+            <button class="cuenta" type="button"
+                    [disabled]="cerrandoSesion" (click)="cerrarSesion()">Cerrar sesión</button>
           } @else {
-            <a class="cuenta" routerLink="/login" [queryParams]="{ returnUrl: router.url }">Ingresar con Google</a>
+            <a class="cuenta" routerLink="/login"
+               [queryParams]="{ returnUrl: router.url.startsWith('/login') || router.url.startsWith('/registro') ? '/catalogo' : router.url }">
+              Iniciar sesión
+            </a>
           }
         </div>
       </header>
     }
-    <router-outlet />`,
+
+    <router-outlet />
+  `,
   styles: [`
     .cabecera { color: #233c4b; background: white; border-bottom: 1px solid #ccd9e1; }
     .barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -44,23 +73,52 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
       color: #643626; background: #f9ded5; font: inherit; font-size: .9rem; font-weight: 650; text-decoration: none; }
     .cuenta:hover { background: #e29782; }
     :is(a, button):focus-visible { outline: 3px solid #245b78; outline-offset: 2px; }
+
     @media (max-width: 720px) {
       .barra { flex-wrap: wrap; gap: .3rem 1rem; width: calc(100% - 1.7rem); padding-top: .6rem; }
       nav { order: 1; flex-basis: 100%; gap: .25rem 1rem; min-height: 2.5rem; }
     }
   `]
 })
+/**
+ * @author Daniela Morales
+ * @version 1.0
+ * @description Componente principal de navegación y cierre de sesión.
+ */
 export class AppComponent {
   readonly auth = inject(AuthService);
+  cerrandoSesion = false;
   protected readonly router = inject(Router);
-  // La navegación aparece en las vistas de trabajo que ya aceptó su guard, incluso con cookie de demo.
+
+  // Muestra la navegación en las vistas de trabajo del sistema.
   readonly mostrarNavegacion = toSignal(this.router.events.pipe(
     filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
-    map(evento => /^\/(mascotas|catalogo|mi-ubicacion|comprobar-entorno)(?:$|[/?#;])/.test(evento.urlAfterRedirects)),
+    map(evento =>
+      /^\/(login|registro|mascotas|organizaciones|catalogo|mi-ubicacion|comprobar-entorno|auditoria|solicitudes-refugio)(?:$|[/?#;])/
+        .test(evento.urlAfterRedirects)
+    ),
   ), { initialValue: false });
 
+  /**
+   * Cierra la sesión y redirige al usuario al inicio de sesión.
+   */
   cerrarSesion(): void {
+    if (this.cerrandoSesion) return;
+
+    this.cerrandoSesion = true;
+    this.auth.cerrarSesionEnServidor().subscribe({
+      complete: () => this.finalizarCierreSesion(),
+      error: () => {
+        alert('No se pudo confirmar el cierre de sesión en el servidor.');
+        this.finalizarCierreSesion();
+      }
+    });
+  }
+
+  /** Finaliza el cierre de sesión local. */
+  private finalizarCierreSesion(): void {
     this.auth.cerrarSesion();
+    this.cerrandoSesion = false;
     void this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

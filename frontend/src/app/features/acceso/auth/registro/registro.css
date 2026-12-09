@@ -1,3 +1,5 @@
+@import '../../../mascotas/bloque-b.css';
+
 
 /*
  * Author: Daniela Morales
@@ -7,8 +9,8 @@
 
 :host {
   display: block;
-  font-family: "DM Sans", Arial, sans-serif;
-  color: #40372f;
+  font-family: var(--font-family);
+  color: var(--color-text);
 }
 
 .registro {
@@ -16,9 +18,9 @@
   grid-template-columns: 0.9fr 1.1fr;
   max-width: 1120px;
   margin: 32px auto;
-  background-color: #fff;
-  border: 1px solid #e8ddce;
-  border-radius: 8px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--control-radius);
   overflow: hidden;
 }
 .registro__ilustracion {
@@ -26,7 +28,7 @@
   align-items: center;
   justify-content: center;
   padding: 48px;
-  background-color: #f0e4d1;
+  background-color: var(--color-background);
 }
 
 .registro__ilustracion-contenido {
@@ -35,7 +37,7 @@
 }
 
 .registro__ilustracion-etiqueta {
-  color: #846b50;
+  color: var(--color-primary-hover);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -48,7 +50,7 @@
   width: 72px;
   height: 72px;
   margin: 40px auto 30px;
-  background-color: #79634b;
+  background-color: var(--color-primary-hover);
   border-radius: 12px;
 }
 
@@ -61,13 +63,13 @@
 
 .registro__ilustracion h2 {
   margin: 0 0 14px;
-  color: #594735;
+  color: var(--color-text);
   font-size: 30px;
   line-height: 1.25;
 }
 
 .registro__ilustracion p {
-  color: #796b5b;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -87,7 +89,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #594735;
+  color: var(--color-text);
   font-size: 18px;
   font-weight: 700;
   text-decoration: none;
@@ -99,7 +101,7 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  background-color: #79634b;
+  background-color: var(--color-primary-hover);
   border-radius: 50%;
 }
 
@@ -111,7 +113,7 @@
 }
 
 .registro__etiqueta {
-  color: #8a7967;
+  color: var(--color-text-muted);
   font-size: 11px;
 }
 
@@ -121,7 +123,7 @@
 }
 
 .registro__bienvenida {
-  color: #94775b;
+  color: var(--color-primary-hover);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -129,13 +131,13 @@
 
 .registro__titulo {
   margin: 12px 0;
-  color: #40372f;
+  color: var(--color-text);
   font-size: 36px;
 }
 
 .registro__subtitulo {
   margin-bottom: 28px;
-  color: #817467;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -144,9 +146,9 @@
 
 .registro__tarjeta {
   padding: 24px;
-  background-color: #fff;
-  border: 1px solid #e8ddce;
-  border-radius: 8px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--control-radius);
 }
 
 .registro__form {
@@ -162,7 +164,7 @@
 }
 
 .registro__campo label {
-  color: #594735;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -172,29 +174,29 @@
   width: 100%;
   height: 44px;
   padding: 0 14px;
-  background-color: #fff;
-  border: 1px solid #ded2c2;
-  border-radius: 6px;
-  color: #40372f;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-primary-hover);
+  border-radius: var(--control-radius);
+  color: var(--color-text);
   font-family: inherit;
   font-size: 13px;
 }
 
 .registro__campo input::placeholder {
-  color: #a79a8b;
+  color: var(--color-text-muted);
 }
 
 .registro__campo input:focus {
-  outline: none;
-  border-color: #a98764;
+  outline: 3px solid var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .registro__campo input.ng-invalid.ng-touched:not([type="radio"]) {
-  border-color: #b46a59;
+  border-color: var(--color-danger);
 }
 
 .registro__error {
-  color: #a33f35;
+  color: var(--color-danger);
   font-size: 12px;
 }
 
@@ -210,36 +212,36 @@
   gap: 10px;
   min-height: 64px;
   padding: 14px;
-  background-color: #fff;
-  border: 1px solid #ded2c2;
-  border-radius: 6px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-primary-hover);
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 
 .rol-card:hover {
-  border-color: #a98764;
+  border-color: var(--color-primary-hover);
 }
 
 .rol-card:has(input:checked) {
-  background-color: #f7efe3;
-  border-color: #a98764;
+  background-color: var(--color-selected);
+  border-color: var(--color-primary-hover);
 }
 
 .rol-card input {
-  accent-color: #846b50;
+  accent-color: var(--color-primary-hover);
 }
 
 .rol-card span {
-  color: #594735;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 600;
 }
 
 .registro__mensaje {
   padding: 12px;
-  background-color: #fff0ed;
-  border-radius: 6px;
-  color: #a33f35;
+  background-color: var(--color-background);
+  border-radius: var(--control-radius);
+  color: var(--color-danger);
   font-size: 13px;
 }
 
@@ -262,7 +264,7 @@
 
 .registro__estado {
   margin: 0;
-  color: #817467;
+  color: var(--color-text-muted);
   font-size: 12px;
   text-align: center;
 }
@@ -270,19 +272,19 @@
 .registro__separador {
   height: 1px;
   margin: 26px 0 20px;
-  background-color: #eee5d9;
+  background-color: var(--color-neutral);
 }
 
 .registro__login {
   margin: 0;
-  color: #817467;
+  color: var(--color-text-muted);
   font-size: 13px;
   line-height: 1.7;
   text-align: center;
 }
 
 .registro__login a {
-  color: #806448;
+  color: var(--color-primary-hover);
   font-weight: 700;
   text-decoration: none;
 }
@@ -292,7 +294,7 @@
 }
 
 .registro__pie {
-  color: #9b8d7e;
+  color: var(--color-text-muted);
   font-size: 11px;
   text-align: center;
 }
@@ -350,4 +352,67 @@
   .registro__ilustracion h2 {
     font-size: 24px;
   }
+}
+
+
+/* Estilos compartidos con mascotas */
+:host {
+  min-height: 100vh;
+  padding-block: 1.25rem;
+  background: var(--color-background);
+}
+.registro {
+  width: min(1140px, calc(100% - 1.7rem));
+  margin: 1rem auto;
+  border: 1px solid var(--borde-b);
+  border-radius: 1.1rem;
+}
+.registro__ilustracion {
+  background: linear-gradient(105deg, #e8f2f8, #f6f9fc);
+}
+.registro__titulo {
+  color: var(--color-primary-hover);
+  font-size: clamp(2rem, 4.5vw, 3.1rem);
+  letter-spacing: -.04em;
+  line-height: 1.18;
+}
+.registro__ilustracion h2 {
+  color: var(--color-primary-hover);
+  letter-spacing: -.04em;
+}
+.registro__tarjeta {
+  border: 1px solid var(--borde-b);
+  border-radius: 1rem;
+  padding: clamp(1rem, 2.7vw, 1.7rem);
+}
+.registro__marca-icono, .registro__ilustracion-simbolo {
+  background: var(--color-primary);
+}
+.registro__bienvenida, .registro__ilustracion-etiqueta {
+  color: var(--color-primary);
+}
+
+.registro__boton {
+  padding: 12px;
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: var(--control-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.registro__boton:hover {
+  background: var(--color-primary-hover);
+}
+
+.registro__boton:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.registro__alternativa {
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }

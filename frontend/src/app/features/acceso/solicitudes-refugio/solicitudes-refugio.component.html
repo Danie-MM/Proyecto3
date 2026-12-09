@@ -1,0 +1,38 @@
+<!-- Autora: Daniela Morales | Version 1.0 -->
+<main class="contenedor">
+  <h1>Solicitudes de refugio</h1>
+  <section class="tarjeta">
+    @if (mensaje) {
+      <p role="status">{{ mensaje }}</p>
+    }
+    @if (cargando) {
+      <p>Cargando...</p>
+    }
+    @if (auth.hasRole("ADMINISTRADOR")) {
+      <h2>Solicitudes pendientes</h2>
+      @for (solicitud of solicitudes; track solicitud.idPublico) {
+        <div class="solicitud">
+          <h3>{{ solicitud.nombreCompleto }}</h3>
+          <p>{{ solicitud.email }}</p>
+          <button [disabled]="cargando" (click)="resolver(solicitud.idPublico, true)">Aprobar</button>
+          <button class="rechazar" [disabled]="cargando" (click)="resolver(solicitud.idPublico, false)">Rechazar</button>
+        </div>
+      } @empty {
+        @if (!cargando) {
+          <p>No hay solicitudes pendientes.</p>
+        }
+      }
+    } @else {
+      <h2>Mi solicitud</h2>
+      @switch (estado) {
+        @case ("SIN_SOLICITUD") { <p>No tienes solicitudes registradas.</p> }
+        @case ("PENDIENTE") { <p>Tu solicitud esta pendiente de aprobacion.</p> }
+        @case ("APROBADA") { <p>Solicitud aprobada. Vuelve a iniciar sesion para actualizar tu rol.</p> }
+        @case ("RECHAZADA") { <p>Tu solicitud fue rechazada.</p> }
+      }
+      @if (auth.hasRole("ADOPTANTE") && (estado === "SIN_SOLICITUD" || estado === "RECHAZADA")) {
+        <button [disabled]="cargando" (click)="solicitar()">Solicitar ser refugio</button>
+      }
+    }
+  </section>
+</main>

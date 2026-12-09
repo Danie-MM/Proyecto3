@@ -1,0 +1,16 @@
+@import '../../mascotas/mascotas.css';
+
+/* Estilos de la consulta de auditoría. */
+:host { min-height: 100vh; background: var(--color-background); }
+.panel-auditoria { margin-top: 1.25rem; }
+.tabla-contenedor { overflow-x: auto; }
+.tabla-auditoria { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabla-auditoria th { background: #e8f2f8; color: var(--color-primary-hover); text-align: left; }
+.tabla-auditoria th, .tabla-auditoria td { padding: .8rem; border-bottom: 1px solid var(--borde-b); vertical-align: top; }
+.tabla-auditoria td { min-width: 8rem; overflow-wrap: anywhere; }
+.tabla-auditoria tr:hover { background: var(--color-background); }
+.estado.rechazado { color: var(--color-danger); background: #fdece9; }
+@media (max-width: 650px) {
+  .tabla-auditoria { font-size: .85rem; }
+  .acciones button { flex: 1; }
+}

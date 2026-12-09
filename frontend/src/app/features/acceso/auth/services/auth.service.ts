@@ -1,6 +1,6 @@
 
 import { inject, Injectable, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, finalize, map } from 'rxjs';
 import { EscriturasHttpService } from '../../../../shared/escrituras-http.service';
 
 import { RegistroRequest } from '../models/registro-request';
@@ -9,7 +9,7 @@ import { UsuarioDto } from '../models/usuario-dto';
 import { LoginRequest } from '../models/login-request';
 import { ReactivacionPendiente } from '../models/reactivacion-pendiente';
 
-/**
+/** 
  * @author Daniela Morales
  * @version 1.0
  * @description Servicio encargado de la autenticación de usuarios
@@ -30,7 +30,7 @@ export class AuthService {
 
   private reactivacionPendiente: ReactivacionPendiente | null = null;
 
-  /** Recupera los datos del usuario almacenados en el navegador*/
+  /** Recupera los datos del usuario almacenados en el navegador */
   constructor() {
     const usuario = this.obtenerUsuario();
 
@@ -43,15 +43,25 @@ export class AuthService {
     return this.escrituras.enviar<RegistroResponse>('POST', `${this.baseUrl}/registro`, request);
   }
 
-  /** Solicita el inicio de sesión de un usuario.*/
+  /** Solicita el inicio de sesión de un usuario. */
   iniciarSesion(request: LoginRequest): Observable<RegistroResponse> {
     return this.escrituras.enviar<RegistroResponse>('POST', `${this.baseUrl}/login`, request);
   }
 
-  /**
-   * Solicita la reactivación de una cuenta desactivada.*/
+  /** 
+   * Solicita la reactivación de una cuenta desactivada. */
   reactivar(request: LoginRequest): Observable<RegistroResponse> {
     return this.escrituras.enviar<RegistroResponse>('POST', `${this.baseUrl}/reactivar`, request);
+  }
+
+  /** Registra un usuario con correo y contraseña. */
+  registrarLocal(request: { nombreCompleto: string; fechaNacimiento: string; email: string; contrasena: string }): Observable<RegistroResponse> {
+    return this.escrituras.enviar<RegistroResponse>('POST', `${this.baseUrl}/registro-local`, request);
+  }
+
+  /** Inicia sesión con correo y contraseña. */
+  iniciarSesionLocal(request: { email: string; contrasena: string }): Observable<RegistroResponse> {
+    return this.escrituras.enviar<RegistroResponse>('POST', `${this.baseUrl}/login-local`, request);
   }
 
   /** Guarda el token de autenticación en el almacenamiento local. */
@@ -59,20 +69,20 @@ export class AuthService {
     localStorage.setItem(AuthService.TOKEN_KEY, token);
   }
 
-  /**Obtiene el token almacenado en el navegador.*/
+  /** Obtiene el token almacenado en el navegador. */
   obtenerToken(): string | null {
     return localStorage.getItem(AuthService.TOKEN_KEY);
   }
 
-  /**
-   * Guarda los datos del usuario y actualiza la información de sesión y su rol.*/
+  /** 
+   * Guarda los datos del usuario y actualiza la información de sesión y su rol. */
   guardarUsuario(usuario: UsuarioDto): void {
     localStorage.setItem(AuthService.USUARIO_KEY, JSON.stringify(usuario));
     this.usuarioEnSesion.set(usuario);
     this.roles.set([usuario.rol]);
   }
 
-  /**Recupera los datos del usuario almacenados en el navegador. */
+  /** Recupera los datos del usuario almacenados en el navegador. */
   obtenerUsuario(): UsuarioDto | null {
     const usuario = localStorage.getItem(AuthService.USUARIO_KEY);
 
@@ -102,23 +112,39 @@ export class AuthService {
     return rolesToCheck.some(role => this.roles().includes(role));
   }
 
-  /** Guarda temporalmente los datos para reactivar una cuenta.*/
+  /** Guarda temporalmente los datos para reactivar una cuenta. */
   guardarReactivacionPendiente(pendiente: ReactivacionPendiente): void {
     this.reactivacionPendiente = pendiente;
   }
 
-  /** Obtiene los datos de una reactivación*/
+  /** Obtiene los datos de una reactivación */
   obtenerReactivacionPendiente(): ReactivacionPendiente | null {
     return this.reactivacionPendiente;
   }
 
-  /**Elimina los datos temporales de reactivación */
+  /** Elimina los datos temporales de reactivación */
   limpiarReactivacionPendiente(): void {
     this.reactivacionPendiente = null;
   }
 
   
-  /** Cierra sesión del usuario y elimina el token*/
+  /** Revoca la sesión en el servidor antes de limpiar los datos locales. */
+  cerrarSesionEnServidor(): Observable<void> {
+    if (!this.obtenerToken()) {
+      this.cerrarSesion();
+      return new Observable<void>(suscriptor => {
+        suscriptor.next();
+        suscriptor.complete();
+      });
+    }
+
+    return this.escrituras.enviar<void>('POST', `${this.baseUrl}/logout`).pipe(
+      map(() => undefined),
+      finalize(() => this.cerrarSesion())
+    );
+  }
+
+  /** Cierra sesión del usuario y elimina el token */
   cerrarSesion(): void {
     localStorage.removeItem(AuthService.TOKEN_KEY);
     localStorage.removeItem(AuthService.USUARIO_KEY);

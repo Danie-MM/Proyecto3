@@ -1,3 +1,5 @@
+@import '../../../mascotas/bloque-b.css';
+
 
 /*
  * Author: Daniela Morales
@@ -7,8 +9,8 @@
 
 :host {
   display: block;
-  font-family: "DM Sans", Arial, sans-serif;
-  color: #40372f;
+  font-family: var(--font-family);
+  color: var(--color-text);
 }
 
 .login {
@@ -17,9 +19,9 @@
   min-height: 680px;
   max-width: 1120px;
   margin: 32px auto;
-  background-color: #fff;
-  border: 1px solid #e8ddce;
-  border-radius: 8px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--control-radius);
   overflow: hidden;
 }
 
@@ -40,7 +42,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #594735;
+  color: var(--color-text);
   font-size: 18px;
   font-weight: 700;
   text-decoration: none;
@@ -52,9 +54,9 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  background-color: #79634b;
+  background-color: var(--color-primary-hover);
   border-radius: 50%;
-  color: #fff;
+  color: var(--color-white);
   font-size: 17px;
 }
 
@@ -64,7 +66,7 @@
 }
 
 .login__etiqueta {
-  color: #8a7967;
+  color: var(--color-text-muted);
   font-size: 11px;
 }
 
@@ -76,7 +78,7 @@
 }
 
 .login__bienvenida {
-  color: #94775b;
+  color: var(--color-primary-hover);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -84,34 +86,34 @@
 
 .login__titulo {
   margin: 12px 0;
-  color: #40372f;
+  color: var(--color-text);
   font-size: 38px;
   line-height: 1.2;
 }
 
 .login__subtitulo {
   margin-bottom: 28px;
-  color: #817467;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.7;
 }
 
 .login__tarjeta {
   padding: 24px;
-  background-color: #fff;
-  border: 1px solid #e8ddce;
-  border-radius: 8px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--control-radius);
 }
 
 .login__tarjeta-titulo {
   margin: 0 0 8px;
-  color: #40372f;
+  color: var(--color-text);
   font-size: 17px;
 }
 
 .login__tarjeta-descripcion {
   margin: 0 0 24px;
-  color: #817467;
+  color: var(--color-text-muted);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -131,7 +133,7 @@
 
 .login__estado {
   margin: 12px 0 0;
-  color: #817467;
+  color: var(--color-text-muted);
   font-size: 12px;
   text-align: center;
 }
@@ -139,43 +141,43 @@
 .login__mensaje {
   margin-bottom: 18px;
   padding: 12px;
-  background-color: #f4efe6;
-  border-radius: 6px;
-  color: #594735;
+  background-color: var(--color-background);
+  border-radius: var(--control-radius);
+  color: var(--color-text);
   font-size: 13px;
 }
 
 .login__mensaje--error {
-  background-color: #fff0ed;
-  color: #a33f35;
+  background-color: var(--color-background);
+  color: var(--color-danger);
 }
 
 .login__mensaje--advertencia {
-  background-color: #fff5df;
-  color: #8a642c;
+  background-color: var(--color-background);
+  color: var(--color-primary-hover);
 }
 
 .login__mensaje--exito {
-  background-color: #edf4e9;
-  color: #537049;
+  background-color: var(--color-background);
+  color: var(--color-text);
 }
 
 .login__separador {
   height: 1px;
   margin: 26px 0 20px;
-  background-color: #eee5d9;
+  background-color: var(--color-neutral);
 }
 
 .login__registro {
   margin: 0;
-  color: #817467;
+  color: var(--color-text-muted);
   font-size: 13px;
   line-height: 1.7;
   text-align: center;
 }
 
 .login__registro-enlace {
-  color: #806448;
+  color: var(--color-primary-hover);
   font-weight: 700;
   text-decoration: none;
 }
@@ -185,7 +187,7 @@
 }
 
 .login__pie {
-  color: #9b8d7e;
+  color: var(--color-text-muted);
   font-size: 11px;
   text-align: center;
 }
@@ -195,7 +197,7 @@
   align-items: center;
   justify-content: center;
   padding: 48px;
-  background-color: #f0e4d1;
+  background-color: var(--color-background);
 }
 
 .login__ilustracion-contenido {
@@ -204,7 +206,7 @@
 }
 
 .login__ilustracion-etiqueta {
-  color: #846b50;
+  color: var(--color-primary-hover);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -217,9 +219,9 @@
   width: 72px;
   height: 72px;
   margin: 40px auto 30px;
-  background-color: #79634b;
+  background-color: var(--color-primary-hover);
   border-radius: 12px;
-  color: #fff;
+  color: var(--color-white);
   font-size: 32px;
   font-weight: 700;
 }
@@ -231,13 +233,13 @@
 
 .login__ilustracion h2 {
   margin: 0 0 14px;
-  color: #594735;
+  color: var(--color-text);
   font-size: 30px;
   line-height: 1.25;
 }
 
 .login__ilustracion p {
-  color: #796b5b;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -250,7 +252,7 @@
 
 .login__beneficios p {
   margin: 0;
-  color: #594735;
+  color: var(--color-text);
   font-size: 13px;
 }
 
@@ -302,4 +304,91 @@
   .login__ilustracion h2 {
     font-size: 24px;
   }
+}
+
+
+/* Estilos compartidos con mascotas */
+:host {
+  min-height: 100vh;
+  padding-block: 1.25rem;
+  background: var(--color-background);
+}
+.login {
+  width: min(1140px, calc(100% - 1.7rem));
+  margin: 1rem auto;
+  border: 1px solid var(--borde-b);
+  border-radius: 1.1rem;
+}
+.login__ilustracion {
+  background: linear-gradient(105deg, #e8f2f8, #f6f9fc);
+}
+.login__titulo {
+  color: var(--color-primary-hover);
+  font-size: clamp(2rem, 4.5vw, 3.1rem);
+  letter-spacing: -.04em;
+  line-height: 1.18;
+}
+.login__ilustracion h2 {
+  color: var(--color-primary-hover);
+  letter-spacing: -.04em;
+}
+.login__tarjeta {
+  border: 1px solid var(--borde-b);
+  border-radius: 1rem;
+  padding: clamp(1rem, 2.7vw, 1.7rem);
+}
+.login__marca-icono, .login__ilustracion-simbolo {
+  background: var(--color-primary);
+}
+.login__bienvenida, .login__ilustracion-etiqueta {
+  color: var(--color-primary);
+}
+
+.login__form {
+  display: grid;
+  gap: 16px;
+}
+
+.login__campo {
+  display: grid;
+  gap: 6px;
+}
+
+.login__campo label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.login__campo input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--borde-b);
+  border-radius: var(--control-radius);
+  font: inherit;
+}
+
+.login__boton {
+  padding: 12px;
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: var(--control-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.login__boton:hover {
+  background: var(--color-primary-hover);
+}
+
+.login__boton:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.login__alternativa {
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }

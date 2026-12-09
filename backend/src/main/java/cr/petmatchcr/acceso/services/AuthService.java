@@ -3,6 +3,11 @@
 package cr.petmatchcr.acceso.services;
 
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import cr.petmatchcr.acceso.api.AuditoriaApi;
+import cr.petmatchcr.acceso.dto.EventoAuditoriaRequest;
+import cr.petmatchcr.acceso.entities.TipoActor;
+import cr.petmatchcr.acceso.entities.ResultadoAuditoria;
+import java.util.UUID;
 import cr.petmatchcr.acceso.dto.LoginRequest;
 import cr.petmatchcr.acceso.dto.RegistroRequest;
 import cr.petmatchcr.acceso.dto.RegistroResponse;
@@ -16,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
@@ -40,13 +46,17 @@ public class AuthService {
     private static final Pattern PATRON_NOMBRE =
             Pattern.compile("^[\\p{L}]+(?: [\\p{L}]+)*$");
 
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final AuditoriaApi auditoria;
     private final UsuarioRepository usuarioRepository;
     private final JwtService jwtService;
     private final GoogleTokenVerifierService googleTokenVerifierService;
 
     public AuthService(UsuarioRepository usuarioRepository,
                        JwtService jwtService,
-                       GoogleTokenVerifierService googleTokenVerifierService) {
+                       GoogleTokenVerifierService googleTokenVerifierService,
+                       AuditoriaApi auditoria) {
+        this.auditoria = auditoria;
         this.usuarioRepository = usuarioRepository;
         this.jwtService = jwtService;
         this.googleTokenVerifierService = googleTokenVerifierService;
@@ -100,8 +110,8 @@ public class AuthService {
             return crearRespuestaError(400, "El rol no es válido.");
         }
 
-        if (rolUsuario != RolUsuario.ADOPTANTE && rolUsuario != RolUsuario.REFUGIO) {
-            return crearRespuestaError(400, "El rol  no tiene permisos para autoregistro.");
+        if (rolUsuario != RolUsuario.ADOPTANTE) {
+            return crearRespuestaError(400, "El registro como refugio requiere aprobacion administrativa.");
         }
 
         Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(email);
@@ -125,11 +135,13 @@ public class AuthService {
         nuevoUsuario.setRol(rolUsuario);
         nuevoUsuario.setActivo(true);
 
-        nuevoUsuario = usuarioRepository.save(nuevoUsuario);
+        nuevoUsuario = usuarioRepository.saveAndFlush(nuevoUsuario);
 
         log.info("Usuario registrado: {} con rol {}", email, rolUsuario);
 
-        return ResponseEntity.ok(crearRespuesta(nuevoUsuario));
+        RegistroResponse respuesta = crearRespuesta(nuevoUsuario);
+        registrarAuditoria(nuevoUsuario, "REGISTRO_USUARIO", "Usuario registrado.");
+        return ResponseEntity.ok(respuesta);
     }
 
     /**
@@ -139,6 +151,7 @@ public class AuthService {
      * recibe Token de Google del usuario.
      * Devuelve datos del usuario y token JWT.
      */
+    @Transactional
     public ResponseEntity<?> iniciarSesion(LoginRequest request) {
 
         GoogleIdToken.Payload datosGoogle;
@@ -167,6 +180,10 @@ public class AuthService {
 
         Usuario usuario = usuarioEncontrado.get();
 
+        if (usuario.getContrasenaHash() != null) {
+            return crearRespuestaError(401, "Esta cuenta utiliza contrasena.");
+        }
+
         if (!usuario.isActivo()) {
             return ResponseEntity.status(403).body(Map.of(
                     "error", "La cuenta esta desactivada.",
@@ -177,7 +194,9 @@ public class AuthService {
 
         log.info("Inicio de sesión: {}", usuario.getEmail());
 
-        return ResponseEntity.ok(crearRespuesta(usuario));
+        RegistroResponse respuesta = crearRespuesta(usuario);
+        registrarAuditoria(usuario, "LOGIN_EXITOSO", "Inicio de sesion correcto.");
+        return ResponseEntity.ok(respuesta);
     }
 
     /**
@@ -208,24 +227,104 @@ public class AuthService {
         Optional<Usuario> usuarioEncontrado =
                 usuarioRepository.findByEmail(datosGoogle.getEmail());
 
+
         if (usuarioEncontrado.isEmpty()) {
-            return crearRespuestaError(404,
-                    "No se encontró ningún usuario con ese correo electrónico.");
+            return crearRespuestaError(401, "No se pudo autenticar la cuenta.");
         }
 
+
         Usuario usuario = usuarioEncontrado.get();
+
+        if (usuario.getContrasenaHash() != null) {
+            return crearRespuestaError(401, "Esta cuenta utiliza contrasena.");
+        }
 
         if (!usuario.isActivo()) {
             usuario.setActivo(true);
             usuario.setFechaDesactivacion(null);
             usuario.setFechaReactivacion(LocalDateTime.now());
 
-            usuario = usuarioRepository.save(usuario);
+            usuario = usuarioRepository.saveAndFlush(usuario);
+            registrarAuditoria(usuario, "CUENTA_REACTIVADA", "Cuenta reactivada.");
 
             log.info("Cuenta reactivada: {}", usuario.getEmail());
         }
 
         return ResponseEntity.ok(crearRespuesta(usuario));
+    }
+
+    /**
+     * Registra una operacion de autenticacion.
+     * @param usuario Usuario que realiza la operacion.
+     * @param tipoEvento Tipo de evento registrado.
+     * @param resumen Descripcion de la operacion.
+     */
+    private void registrarAuditoria(Usuario usuario, String tipoEvento, String resumen) {
+        EventoAuditoriaRequest evento = new EventoAuditoriaRequest(
+                usuario.getIdPublico(), TipoActor.USUARIO, tipoEvento,
+                "USUARIO", usuario.getIdPublico(), ResultadoAuditoria.EXITO,
+                UUID.randomUUID(), resumen);
+
+        auditoria.registrarEventoSensible(evento);
+    }
+
+    /**
+     * Registra un usuario mediante correo y contrasena.
+     */
+    @Transactional
+    public ResponseEntity<?> registrarLocal(cr.petmatchcr.acceso.dto.RegistroLocalRequest request) {
+        String email = request.email().trim().toLowerCase(java.util.Locale.ROOT);
+        String nombre = request.nombreCompleto().trim();
+
+        if (!PATRON_NOMBRE.matcher(nombre).matches()) {
+            return crearRespuestaError(400, "El nombre no es valido.");
+        }
+
+        if (request.contrasena().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return crearRespuestaError(400, "La contrasena es demasiado larga.");
+        }
+
+        if (usuarioRepository.findByEmailIgnoreCase(email).isPresent()) {
+            return crearRespuestaError(409, "El correo ya se encuentra registrado.");
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setNombreCompleto(nombre);
+        usuario.setEmail(email);
+        usuario.setFechaNacimiento(request.fechaNacimiento());
+        usuario.setRol(RolUsuario.ADOPTANTE);
+        usuario.setContrasenaHash(passwordEncoder.encode(request.contrasena()));
+        usuario.setActivo(true);
+        usuario = usuarioRepository.saveAndFlush(usuario);
+
+        RegistroResponse respuesta = crearRespuesta(usuario);
+        registrarAuditoria(usuario, "REGISTRO_USUARIO", "Usuario registrado.");
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /**
+     * Inicia sesion mediante correo y contrasena.
+     */
+    @Transactional
+    public ResponseEntity<?> iniciarSesionLocal(cr.petmatchcr.acceso.dto.LoginLocalRequest request) {
+        if (request.contrasena().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return crearRespuestaError(401, "Credenciales incorrectas.");
+        }
+
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(request.email().trim()).orElse(null);
+
+        if (usuario == null || usuario.getContrasenaHash() == null
+                || !passwordEncoder.matches(request.contrasena(), usuario.getContrasenaHash())) {
+            return crearRespuestaError(401, "Credenciales incorrectas.");
+        }
+
+        if (!usuario.isActivo()) {
+            return crearRespuestaError(403, "La cuenta esta desactivada.");
+        }
+
+        RegistroResponse respuesta = crearRespuesta(usuario);
+        registrarAuditoria(usuario, "LOGIN_EXITOSO", "Inicio de sesion correcto.");
+        return ResponseEntity.ok(respuesta);
     }
 
     private boolean esCorreoVerificado(GoogleIdToken.Payload datosGoogle) {
