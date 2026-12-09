@@ -61,6 +61,7 @@ public class IntentosAccesoService {
      * Registra un intento fallido y bloquea el acceso
      * cuando se llega a cinco intentos en quince minutos.
      */
+    @Transactional
     public void fallo(String origen) {
 
         Instant ahora = Instant.now();
