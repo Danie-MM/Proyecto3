@@ -1,3 +1,4 @@
+
 package cr.petmatchcr.acceso.services;
 
 import cr.petmatchcr.mascotas.api.AmbitosMascotas;
@@ -5,6 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -44,8 +46,20 @@ public class AmbitosMascotasPersistentes implements AmbitosMascotas {
         return Set.copyOf(organizaciones);
     }
 
+    /**
+     * Consulta el nombre de una organización actualmente activa.
+     * Permite integrar las validaciones de publicación y catálogo
+     * del módulo de mascotas con las organizaciones persistentes.
+     *
+     * @param organizacionId identificador de la organización
+     * @return nombre de la organización activa, si existe
+     */
     @Override
-    public String nombreOrganizacion(UUID organizacionId) {
+    public Optional<String> nombreOrganizacionActiva(UUID organizacionId) {
+        if (organizacionId == null) {
+            return Optional.empty();
+        }
+
         String sql = """
                 SELECT nombre
                 FROM organizaciones
@@ -53,12 +67,14 @@ public class AmbitosMascotasPersistentes implements AmbitosMascotas {
                 AND activa = TRUE
                 """;
 
-        var nombres = jdbc.queryForList(sql, String.class, organizacionId);
+        return jdbc.queryForList(sql, String.class, organizacionId)
+                .stream()
+                .findFirst();
+    }
 
-        if (nombres.isEmpty()) {
-            return "Organización " + organizacionId;
-        }
-
-        return nombres.get(0);
+    @Override
+    public String nombreOrganizacion(UUID organizacionId) {
+        return nombreOrganizacionActiva(organizacionId)
+                .orElseGet(() -> "Organización " + organizacionId);
     }
 }
