@@ -78,7 +78,7 @@ describe('Navegación entre ingreso, registro y módulo solicitado', () => {
     const registro = await harness.navigateByUrl(router.url, Registro);
     const enlace = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.registro__login a')!;
     expect(new URL(enlace.href).searchParams.get('returnUrl')).toBe('/catalogo');
-    registro.form.setValue({ nombreCompleto: 'Persona de Prueba', fechaNacimiento: '2000-01-01', rol: 'ADOPTANTE' });
+    registro.form.setValue({ nombreCompleto: 'Persona de Prueba', fechaNacimiento: '2000-01-01'});
     credencial.next('google-ficticio');
     await harness.fixture.whenStable();
     expect(router.url).toBe('/catalogo');
