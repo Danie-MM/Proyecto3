@@ -17,6 +17,7 @@ export interface CatalogosMascota {
 }
 export interface DatosMascota {
   nombre: string;
+  descripcion?: string | null;
   especie: string;
   edadEstimadaMeses: number;
   tamano: string;

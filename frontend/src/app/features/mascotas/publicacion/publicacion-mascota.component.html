@@ -1,0 +1,62 @@
+<section class="tarjeta card-basic publicacion" aria-labelledby="publicacion-titulo">
+  <div class="presentacion">
+    <div class="retrato">
+      <img *ngIf="vistaFoto" class="foto-mascota" [src]="vistaFoto" [alt]="'Fotografía de ' + mascota.nombre">
+      <span *ngIf="!vistaFoto && !cargandoFoto && !errorFoto" class="sin-imagen">Sin fotografía</span>
+      <p *ngIf="cargandoFoto" role="status">Cargando fotografía…</p>
+      <div *ngIf="errorFoto" class="error" role="alert">
+        {{ errorFoto }} <button class="btn-link" type="button" (click)="leerFoto()">Reintentar</button>
+      </div>
+    </div>
+    <div class="visibilidad">
+      <div class="linea">
+        <h2 id="publicacion-titulo">Ficha de adopción</h2>
+        <span class="estado" [class.privada]="!publicada">{{ estadoFicha }}</span>
+      </div>
+      <p class="historia" *ngIf="mascota.descripcion">{{ mascota.descripcion }}</p>
+      <p *ngIf="!mascota.descripcion && mascota.activa" class="muted">En «Editar perfil» podés agregar una descripción.</p>
+      <p class="muted" *ngIf="mascota.organizacionId && mascota.activa && mascota.disponibilidad !== 'ADOPTADA'">
+        {{ publicada ? 'El catálogo muestra' : 'Al publicar se mostrarán' }} el nombre, la foto, la descripción, la especie, la edad,
+        el tamaño, la energía, los comportamientos y el refugio.
+      </p>
+      <p class="aviso" *ngIf="!mascota.organizacionId && mascota.activa">
+        Esta mascota está a tu cargo. Solo un refugio autorizado puede publicar a las mascotas bajo su custodia.
+      </p>
+      <p class="nota-privada">El expediente y los datos de contacto son privados.</p>
+      <div class="acciones" *ngIf="mascota.activa && mascota.disponibilidad !== 'ADOPTADA' && mascota.organizacionId">
+        <button type="button" *ngIf="publicada; else publicar" class="btn-secondary"
+          [disabled]="ocupado || conflicto" (click)="disponibilidad('NO_DISPONIBLE')">Retirar del catálogo</button>
+        <ng-template #publicar>
+          <button type="button" class="btn-primary" [disabled]="ocupado || conflicto"
+            (click)="disponibilidad('DISPONIBLE')">Publicar mascota</button>
+        </ng-template>
+        <a *ngIf="publicada" class="btn-primary" [href]="'/catalogo/' + mascota.id"
+          target="_blank" rel="noopener noreferrer">Ver ficha pública ↗</a>
+      </div>
+      <div class="acciones">
+        <a class="btn-link ver-expediente" [href]="'/mascotas?expediente=' + mascota.id + '&gestionar=1'">Ver expediente</a>
+        <a *ngIf="publicada" href="/catalogo" class="btn-link" target="_blank" rel="noopener noreferrer">Ver catálogo ↗</a>
+      </div>
+      <p *ngIf="ocupado" class="aviso" role="status">Guardando cambios.</p>
+      <p *ngIf="aviso" class="exito" role="status">{{ aviso }}</p>
+      <div *ngIf="error" id="error-publicacion" class="error" role="alert">
+        {{ error }}
+        <button *ngIf="conflicto" type="button" class="btn-link" (click)="recargar.emit()">Recargar perfil</button>
+      </div>
+    </div>
+  </div>
+  <details class="gestionar-foto" *ngIf="mascota.activa" [open]="!mascota.fotoUrl">
+    <summary>{{ mascota.fotoUrl ? 'Cambiar o retirar fotografía' : 'Agregar fotografía' }}</summary>
+    <p *ngIf="publicada" class="muted">El cambio también aparecerá en el catálogo público.</p>
+    <label for="foto-mascota">Elegir fotografía</label>
+    <input #campo id="foto-mascota" type="file" accept="image/jpeg,image/png"
+      [attr.aria-describedby]="error ? 'foto-formatos error-publicacion' : 'foto-formatos'" [disabled]="ocupado || conflicto" (change)="elegir(campo)">
+    <small id="foto-formatos">JPEG o PNG de hasta 5 MB.</small>
+    <div class="acciones">
+      <button type="button" class="btn-primary" [disabled]="!archivo || ocupado || conflicto"
+        (click)="subir(campo)">{{ mascota.fotoUrl ? 'Reemplazar fotografía' : 'Guardar fotografía' }}</button>
+      <button type="button" *ngIf="mascota.fotoUrl" class="btn-secondary"
+        [disabled]="ocupado || conflicto" (click)="retirar(campo)">Retirar fotografía</button>
+    </div>
+  </details>
+</section>

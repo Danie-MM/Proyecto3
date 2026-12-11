@@ -39,6 +39,12 @@ export class MascotaFormularioComponent implements OnInit {
   get editando() {
     return this.ruta.snapshot.data['editar'] === true;
   }
+  get longitudDescripcion() {
+    return [...this.datos.descripcion.trim()].length;
+  }
+  get excesoDescripcion() {
+    return this.longitudDescripcion > 500 ? 'Acortá la descripción a 500 caracteres o menos.' : '';
+  }
   get especies() {
     return [
       ...new Set([
@@ -88,6 +94,7 @@ export class MascotaFormularioComponent implements OnInit {
             if (mascota)
               this.datos = {
                 nombre: mascota.nombre,
+                descripcion: mascota.descripcion ?? '',
                 especie: mascota.especie,
                 edadEstimadaMeses: mascota.edadEstimadaMeses,
                 tamano: mascota.tamano,
@@ -127,6 +134,7 @@ export class MascotaFormularioComponent implements OnInit {
     // Solo campos editables: el servidor determina ID, responsable, estado y versión nueva.
     const datos: DatosMascota = {
       nombre: this.datos.nombre.trim(),
+      descripcion: this.datos.descripcion.trim(),
       especie: this.datos.especie,
       edadEstimadaMeses: this.datos.edadEstimadaMeses!,
       tamano: this.datos.tamano,
@@ -182,6 +190,7 @@ export class MascotaFormularioComponent implements OnInit {
     const longitud = [...this.datos.nombre.trim()].length;
     if (longitud < 1 || longitud > 100)
       errores['nombre'] = 'Escribí un nombre de 1 a 100 caracteres.';
+    if (this.excesoDescripcion) errores['descripcion'] = this.excesoDescripcion;
     if (!this.especies.includes(this.datos.especie))
       errores['especie'] = 'Seleccioná una especie del catálogo.';
     if (
@@ -203,6 +212,7 @@ export class MascotaFormularioComponent implements OnInit {
   private vacios() {
     return {
       nombre: '',
+      descripcion: '',
       especie: '',
       edadEstimadaMeses: null as number | null,
       tamano: '',

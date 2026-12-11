@@ -1,0 +1,121 @@
+<!-- Autora: Daniela Morales. Versión 1.0 -->
+<main class="ancho">
+  <section class="portada">
+    <div class="portada-contenido">
+      <p class="eyebrow">PETMATCHCR</p>
+      <h1>Auditoría de operaciones</h1>
+      <p>Consultá el historial de operaciones realizadas en el sistema.</p>
+    </div>
+  </section>
+
+  <section class="card-basic tarjeta panel-auditoria">
+    <h2>Filtros de búsqueda</h2>
+    <form (ngSubmit)="cargar(0)">
+      <fieldset class="campos" [disabled]="cargando">
+        <div>
+          <label for="fechaInicio">Fecha inicial</label>
+          <input class="input-text-basic" type="date" id="fechaInicio" name="fechaInicio" [(ngModel)]="filtro.fechaInicio">
+        </div>
+        <div>
+          <label for="fechaFin">Fecha final</label>
+          <input class="input-text-basic" type="date" id="fechaFin" name="fechaFin" [(ngModel)]="filtro.fechaFin">
+        </div>
+        <div>
+          <label for="tipoEvento">Tipo de evento</label>
+          <select class="select-single" id="tipoEvento" name="tipoEvento" [(ngModel)]="filtro.tipoEvento">
+            <option value="">Todos los eventos</option>
+            <option value="REGISTRO_USUARIO">Registro de usuario</option>
+            <option value="LOGIN_EXITOSO">Inicio de sesión</option>
+            <option value="LOGIN_FALLIDO">Inicio de sesión fallido</option>
+            <option value="ACCESO_BLOQUEADO">Acceso bloqueado</option>
+            <option value="CIERRE_SESION">Cierre de sesión</option>
+            <option value="CUENTA_REACTIVADA">Cuenta reactivada</option>
+            <option value="ORGANIZACION_CREADA">Organización creada</option>
+            <option value="MIEMBRO_AGREGADO">Miembro agregado</option>
+            <option value="MIEMBRO_REACTIVADO">Miembro reactivado</option>
+            <option value="MIEMBRO_DESACTIVADO">Miembro desactivado</option>
+            <option value="PERMISO_OTORGADO">Permiso otorgado</option>
+            <option value="PERMISO_REVOCADO">Permiso revocado</option>
+            <option value="CONCEDER_PERMISO_CLINICO">Permiso clínico concedido</option>
+            <option value="REVOCAR_PERMISO_CLINICO">Permiso clínico revocado</option>
+            <option value="ADOPCION_APROBADA">Adopción aprobada</option>
+            <option value="ADOPCION_RECHAZADA">Adopción rechazada</option>
+            <option value="PAGO_CONFIRMADO">Pago confirmado</option>
+            <option value="ENTREGA_CONFIRMADA">Entrega confirmada</option>
+            <option value="CORRECCION_CLINICA">Corrección clínica</option>
+          </select>
+        </div>
+        <div>
+          <label for="recursoTipo">Tipo de recurso</label>
+          <select class="select-single" id="recursoTipo" name="recursoTipo" [(ngModel)]="filtro.recursoTipo">
+            <option value="">Todos los recursos</option>
+            <option value="USUARIO">Usuario</option>
+            <option value="ACCESO">Acceso</option>
+            <option value="SESION">Sesión</option>
+            <option value="ORGANIZACION">Organización</option>
+            <option value="PERMISO_CLINICO">Permiso clínico</option>
+            <option value="SOLICITUD_ADOPCION">Solicitud de adopción</option>
+            <option value="PAGO">Pago</option>
+            <option value="ENTREGA">Entrega</option>
+            <option value="EVENTO_VETERINARIO">Evento veterinario</option>
+          </select>
+        </div>
+        <div class="completo">
+          <label for="recursoId">Identificador del recurso</label>
+          <input class="input-text-basic" id="recursoId" name="recursoId" [(ngModel)]="filtro.recursoId" placeholder="Identificador UUID (opcional)">
+        </div>
+      </fieldset>
+      <div class="acciones">
+        <button class="btn-primary" type="submit" [disabled]="cargando">Buscar eventos</button>
+        <button class="btn-secondary" type="button" (click)="limpiar()" [disabled]="cargando">Limpiar filtros</button>
+      </div>
+    </form>
+  </section>
+
+  <p *ngIf="cargando" class="aviso" role="status">Cargando eventos de auditoría...</p>
+
+  <div *ngIf="error" class="error" role="alert">
+    {{ error }}
+    <button class="btn-link" (click)="cargar(0)">Reintentar</button>
+  </div>
+
+  <section class="card-basic tarjeta vacio" *ngIf="consultado && !cargando && !error && !eventos.length">
+    <h2>No se encontraron eventos</h2>
+    <p>Podés cambiar los filtros y realizar una nueva búsqueda.</p>
+  </section>
+
+  <section class="card-basic tarjeta" *ngIf="!cargando && !error && eventos.length">
+    <h2>Historial de operaciones</h2>
+    <div class="tabla-contenedor">
+      <table class="tabla-auditoria">
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Evento</th>
+            <th scope="col">Recurso</th>
+            <th scope="col">Actor</th>
+            <th scope="col">Resultado</th>
+            <th scope="col">Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let evento of eventos">
+            <td>{{ evento.creadoEn | date:"dd/MM/yyyy HH:mm:ss":"-0600" }}</td>
+            <td>{{ evento.tipoEvento }}</td>
+            <td>{{ evento.recursoTipo }}<small class="identificador">{{ evento.recursoId }}</small></td>
+            <td>{{ evento.tipoActor }}<small class="identificador">{{ evento.actorUsuarioId }}</small></td>
+            <td><span class="estado" [class.rechazado]="evento.resultado !== 'EXITO'">{{ evento.resultado }}</span></td>
+            <td>{{ evento.resumenSeguro || "Sin descripción" }}<small class="identificador">Traza: {{ evento.trazaId }}</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="paginacion" *ngIf="consultado && !cargando && !error && (pagina > 0 || haySiguiente)" aria-label="Páginas de auditoría">
+    <button class="btn-secondary" (click)="cargar(pagina - 1)" [disabled]="pagina === 0">Anterior</button>
+    <span>Página {{ pagina + 1 }}</span>
+    <button class="btn-secondary" (click)="cargar(pagina + 1)" [disabled]="!haySiguiente">Siguiente</button>
+  </nav>
+
+</main>

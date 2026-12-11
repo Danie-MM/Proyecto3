@@ -26,9 +26,18 @@ public record EditarMascotaSolicitud(
         @UniqueElements(message = "Cada etiqueta debe aparecer una sola vez.")
         List<@NotNull(message = "Cada etiqueta debe tener un identificador.") UUID> comportamientoIds,
         @NotNull(message = "Indicá la versión que consultaste.")
-        @PositiveOrZero(message = "La versión no puede ser negativa.") Integer versionEsperada
+        @PositiveOrZero(message = "La versión no puede ser negativa.") Integer versionEsperada,
+        @CodePointLength(max = 500, message = "La descripción puede tener hasta 500 caracteres.")
+        String descripcion
 ) {
+    public EditarMascotaSolicitud(String nombre, String especie, Integer edadEstimadaMeses,
+                                  String tamano, String energia, List<UUID> comportamientoIds,
+                                  Integer versionEsperada) {
+        this(nombre, especie, edadEstimadaMeses, tamano, energia, comportamientoIds, versionEsperada, null);
+    }
+
     public EditarMascotaSolicitud {
+        if (descripcion != null) descripcion = descripcion.strip();
         if (nombre != null) nombre = nombre.strip();
     }
 }

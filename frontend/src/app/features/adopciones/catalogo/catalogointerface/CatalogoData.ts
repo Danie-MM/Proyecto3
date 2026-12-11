@@ -1,18 +1,21 @@
 export interface MascotaData {
-    // el contrato de mascotas
     id: string;
     nombre: string;
     edadEstimadaMeses: number;
     especie: string;
-    creadoEn: string;
-    version: number;
     tamano: string;
     energia: string;
+<<<<<<< HEAD
     responsableUsuarioId: string;
     organizacionId: string;
     disponibilidad: string;
     activa: boolean;
     comportamientos: { id: string, nombre: string }[];
+=======
+    disponibilidad: 'DISPONIBLE';
+    organizacion: { id: string; nombre: string };
+    comportamientos: { id: string; nombre: string }[];
+>>>>>>> origin/main
     fotoUrl: string | null;
 }
 

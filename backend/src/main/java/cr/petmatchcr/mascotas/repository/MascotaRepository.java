@@ -87,6 +87,7 @@ public class MascotaRepository {
      */
     @Transactional
     public Mascota crear(UUID actorId, Set<UUID> organizaciones, UUID clave, CrearMascotaSolicitud solicitud) {
+<<<<<<< HEAD
         /*UUID id = jdbc.queryForObject("CALL create_mascota_privada_pr(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
                 UUID.class, actorId, arreglo(organizaciones), clave, solicitud.nombre(), solicitud.especie(),
                 solicitud.edadEstimadaMeses(), solicitud.tamano(), solicitud.energia(),
@@ -100,18 +101,38 @@ public class MascotaRepository {
                 solicitud.energia(), arreglo(solicitud.comportamientoIds()),
                 solicitud.organizacionId(), solicitud.fotoUrl()
         );
+=======
+        UUID id = jdbc.queryForObject("CALL create_mascota_privada_pr(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+                UUID.class, actorId, arreglo(organizaciones), clave, solicitud.nombre(), solicitud.especie(),
+                solicitud.edadEstimadaMeses(), solicitud.tamano(), solicitud.energia(),
+                arreglo(solicitud.comportamientoIds()), solicitud.organizacionId(), solicitud.descripcion());
+>>>>>>> origin/main
         return resultado(id, actorId, organizaciones);
     }
 
     // Una mascota ajena y una inexistente producen el mismo Optional vacío.
+<<<<<<< HEAD
     /*public Optional<Mascota> consultar(UUID id, UUID actorId, Set<UUID> organizaciones) {
         return jdbc.query("SELECT * FROM ret_id_mascota_autorizada_pr(?, ?, ?)", this::mapear,
+=======
+    public Optional<Mascota> consultar(UUID id, UUID actorId, Set<UUID> organizaciones) {
+        return jdbc.query("""
+                SELECT m.*, perfil.descripcion, EXISTS (SELECT 1 FROM archivo_mascota a WHERE a.mascota_id=m.id AND a.activa) AS tiene_foto
+                FROM ret_id_mascota_autorizada_pr(?, ?, ?) m
+                JOIN mascota perfil ON perfil.id = m.id
+                """, this::mapear,
+>>>>>>> origin/main
                 id, actorId, arreglo(organizaciones)).stream().findFirst();
     }
 
     public List<Mascota> listar(UUID actorId, Set<UUID> organizaciones, UUID organizacionId,
                                Boolean activas, int pagina, int limite) {
-        return jdbc.query("SELECT * FROM ret_all_mascota_pr(?, ?, ?, ?, ?, ?)", this::mapear,
+        return jdbc.query("""
+                SELECT m.*, perfil.descripcion, EXISTS (SELECT 1 FROM archivo_mascota a WHERE a.mascota_id=m.id AND a.activa) AS tiene_foto
+                FROM ret_all_mascota_pr(?, ?, ?, ?, ?, ?) m
+                JOIN mascota perfil ON perfil.id = m.id
+                ORDER BY m.creado_en DESC, m.id
+                """, this::mapear,
                 actorId, arreglo(organizaciones), organizacionId, activas, pagina, limite);
     }*/
 
@@ -153,10 +174,10 @@ public class MascotaRepository {
     // La transacción conserva el bloqueo hasta leer la respuesta de nuestra edición.
     @Transactional
     public Mascota editar(UUID id, UUID actorId, Set<UUID> organizaciones, EditarMascotaSolicitud solicitud) {
-        UUID actualizado = jdbc.queryForObject("CALL update_mascota_privada_pr(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+        UUID actualizado = jdbc.queryForObject("CALL update_mascota_privada_pr(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
                 UUID.class, id, actorId, arreglo(organizaciones), solicitud.nombre(), solicitud.especie(),
                 solicitud.edadEstimadaMeses(), solicitud.tamano(), solicitud.energia(),
-                arreglo(solicitud.comportamientoIds()), solicitud.versionEsperada());
+                arreglo(solicitud.comportamientoIds()), solicitud.versionEsperada(), solicitud.descripcion());
         return resultado(actualizado, actorId, organizaciones);
     }
 
@@ -192,6 +213,7 @@ public class MascotaRepository {
                 fila.getInt("version"), fila.getString("nombre"), especie, fila.getInt("edad_estimada_meses"),
                 fila.getString("tamano"), fila.getString("energia"),
                 fila.getObject("responsable_usuario_id", UUID.class), fila.getObject("organizacion_id", UUID.class),
+<<<<<<< HEAD
                 fila.getString("disponibilidad"), fila.getBoolean("activa"), etiquetas);*/
         Mascota mascota = new Mascota(
                 fila.getObject("id", UUID.class),
@@ -212,5 +234,9 @@ public class MascotaRepository {
         mascota.setFotoUrl(fila.getString("foto_url"));
 
         return mascota;
+=======
+                fila.getString("disponibilidad"), fila.getBoolean("activa"), etiquetas, fila.getBoolean("tiene_foto"),
+                fila.getString("descripcion"));
+>>>>>>> origin/main
     }
 }

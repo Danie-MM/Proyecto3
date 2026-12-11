@@ -1,10 +1,7 @@
 package cr.petmatchcr.mascotas.controller;
 
-import cr.petmatchcr.comun.ErrorApi;
-import cr.petmatchcr.comun.FallosPersistencia;
-import cr.petmatchcr.mascotas.demo.DemoB01Controller;
-import cr.petmatchcr.mascotas.service.ErrorMascota;
-import jakarta.persistence.OptimisticLockException;
+import java.sql.SQLException;
+
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -12,11 +9,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.sql.SQLException;
+import cr.petmatchcr.comun.ErrorApi;
+import cr.petmatchcr.comun.FallosPersistencia;
+import cr.petmatchcr.mascotas.demo.DemoB01Controller;
+import cr.petmatchcr.mascotas.service.ErrorMascota;
+import jakarta.persistence.OptimisticLockException;
 
 /** Los errores de negocio de B se traducen aquí; común conserva el manejo de infraestructura. */
 @Order(-1)
-@RestControllerAdvice(assignableTypes = {MascotaController.class, DemoB01Controller.class, SolicitudAdopcionController.class, EventoSolicitudAdopcionController.class})
+@RestControllerAdvice(assignableTypes = {MascotaController.class, DemoB01Controller.class})
 public class MascotaErroresHttp {
     @ExceptionHandler(ErrorMascota.class)
     ResponseEntity<ErrorApi> negocio(ErrorMascota ex) {

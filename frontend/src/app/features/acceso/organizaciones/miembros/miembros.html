@@ -1,0 +1,150 @@
+<!--
+  Author: Daniela Morales
+  Version: 1.0
+  Description: Administración de miembros.
+-->
+
+<section class="miembros">
+
+  <a routerLink="/organizaciones" class="btn-secondary">
+    Volver a organizaciones
+  </a>
+
+  @if (organizacion(); as datos) {
+    <header class="encabezado">
+      <h1>{{ datos.nombre }}</h1>
+      <p>Administración de miembros y permisos.</p>
+    </header>
+  }
+
+  @if (mensaje()) {
+    <p class="mensaje" role="status">{{ mensaje() }}</p>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p>Cargando información...</p>
+  } @else if (puedeAdministrar()) {
+
+    <section class="panel">
+      <h2>Motivo de revocación</h2>
+      <div class="campo">
+        <label for="motivo">Selecciona el motivo</label>
+        <select id="motivo" name="motivo" class="input-text-basic" [(ngModel)]="motivo" [disabled]="buscando() || guardando()">
+          <option value="">Seleccionar motivo</option>
+          @for (opcion of motivos; track opcion) {
+            <option [value]="opcion">{{ opcion }}</option>
+          }
+        </select>
+        <p>El motivo es obligatorio cuando se quitan permisos administrativos.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Agregar miembro</h2>
+
+      <form class="formulario" (ngSubmit)="agregarMiembro()">
+
+        <div class="campo">
+          <label for="nombreBusqueda">Buscar usuario por nombre</label>
+          <input
+            id="nombreBusqueda"
+            name="nombreBusqueda"
+            class="input-text-basic"
+            type="text"
+            [(ngModel)]="nombreBusqueda"
+            (ngModelChange)="limpiarBusqueda()"
+            placeholder="Nombre del usuario"
+            maxlength="100"
+            [disabled]="buscando() || guardando()"
+          />
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="buscando() || guardando() || nombreBusqueda.trim().length < 3"
+            (click)="buscarUsuarios()">
+            {{ buscando() ? 'Buscando...' : 'Buscar usuario' }}
+          </button>
+        </div>
+
+        @if (busquedaRealizada() && usuariosEncontrados().length === 0) {
+          <p>No se encontraron usuarios.</p>
+        }
+
+        @if (usuariosEncontrados().length > 0) {
+          <div class="campo">
+            <label for="usuarioId">Seleccionar usuario</label>
+            <select id="usuarioId" name="usuarioId" class="input-text-basic" [(ngModel)]="usuarioId" [disabled]="buscando() || guardando()" required>
+              <option value="">Seleccionar usuario</option>
+              @for (usuario of usuariosEncontrados(); track usuario.usuarioId) {
+                <option [value]="usuario.usuarioId">{{ usuario.nombreCompleto }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        <label class="checkbox-group">
+          <input
+            type="checkbox"
+            name="administrador"
+            [(ngModel)]="administrador"
+          />
+          Permitir administrar
+        </label>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="buscando() || guardando() || !usuarioId.trim()">
+          Agregar miembro
+        </button>
+
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Miembros de la organización</h2>
+
+      @for (miembro of miembros(); track miembro.usuarioId) {
+        <article class="miembro">
+          <div>
+            <h3>{{ miembro.nombreCompleto }}</h3>
+
+            <p>
+              {{ miembro.puedeAdministrar ? 'Administrador' : 'Miembro' }}
+            </p>
+          </div>
+
+          <div class="acciones">
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="buscando() || guardando()"
+              (click)="cambiarPermiso(miembro)">
+              {{ miembro.puedeAdministrar ? 'Quitar permiso' : 'Dar permiso' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn-danger"
+              [disabled]="buscando() || guardando()"
+              (click)="quitarMiembro(miembro)">
+              Quitar miembro
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <p>No hay miembros registrados.</p>
+      }
+    </section>
+
+  } @else if (organizacion() && !error()) {
+    <section class="panel">
+      <p>No tienes permisos para administrar los miembros.</p>
+    </section>
+  }
+
+</section>

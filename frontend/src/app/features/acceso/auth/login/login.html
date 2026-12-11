@@ -32,7 +32,7 @@
         <h2 class="login__tarjeta-titulo">Continúa con tu cuenta</h2>
 
         <p class="login__tarjeta-descripcion">
-          Utilizamos Google para que puedas ingresar de forma sencilla y segura.
+          Ingresa con tu correo electrónico y contraseña.
         </p>
 
         @if (mensaje()) {
@@ -45,7 +45,19 @@
           </div>
         }
 
-        <div class="login__google"
+        <form class="login__form" [formGroup]="form" (ngSubmit)="iniciarSesionLocal()">
+  <div class="login__campo">
+    <label for="email">Correo electrónico</label>
+    <input id="email" type="email" formControlName="email" autocomplete="email" required />
+  </div>
+  <div class="login__campo">
+    <label for="contrasena">Contraseña</label>
+    <input id="contrasena" type="password" formControlName="contrasena" autocomplete="current-password" required />
+  </div>
+  <button class="login__boton" type="submit" [disabled]="cargando()">Iniciar sesión</button>
+</form>
+<p class="login__alternativa">O continúa con Google</p>
+<div class="login__google"
              [class.login__google--cargando]="cargando()">
           <div #botonGoogle class="login__google-real"></div>
         </div>
@@ -58,7 +70,7 @@
 
         <p class="login__registro">
           ¿Todavía no tienes una cuenta?
-          <a routerLink="/registro" class="login__registro-enlace">Regístrate aquí</a>
+          <a routerLink="/registro" queryParamsHandling="preserve" class="login__registro-enlace">Regístrate aquí</a>
         </p>
       </div>
     </div>

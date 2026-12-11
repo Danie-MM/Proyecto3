@@ -1,4 +1,4 @@
-﻿
+
 <!--
   Author: Daniela Morales
   Version: 1.0
@@ -83,24 +83,7 @@
             }
           </div>
 
-          <div class="registro__campo">
-            <label>Tipo de cuenta</label>
-
-            <div class="registro__roles">
-              @for (rol of roles; track rol.valor) {
-                <label class="rol-card">
-                  <input type="radio" formControlName="rol" [value]="rol.valor" />
-                  <span>{{ rol.titulo }}</span>
-                </label>
-              }
-            </div>
-
-            @if (form.controls.rol.touched && form.controls.rol.invalid) {
-              <small class="registro__error">
-                Selecciona un tipo de cuenta.
-              </small>
-            }
-          </div>
+          
 
           @if (mensaje) {
             <div class="registro__mensaje" role="alert">
@@ -108,6 +91,18 @@
             </div>
           }
 
+          <div [formGroup]="formLocal" class="registro__form">
+            <div class="registro__campo">
+              <label for="email">Correo electrónico</label>
+              <input id="email" type="email" formControlName="email" autocomplete="email" />
+            </div>
+            <div class="registro__campo">
+              <label for="contrasena">Contraseña</label>
+              <input id="contrasena" type="password" formControlName="contrasena" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+            </div>
+            <button type="button" class="registro__boton" (click)="registrarLocal()" [disabled]="cargando">Crear cuenta</button>
+          </div>
+          <p class="registro__alternativa">O regístrate con Google</p>
           <div class="registro__google">
             <div #botonGoogle class="registro__google-real"></div>
           </div>
@@ -122,7 +117,7 @@
 
         <p class="registro__login">
           ¿Tienes una cuenta?
-          <a routerLink="/login">Inicia sesión</a>
+          <a routerLink="/login" queryParamsHandling="preserve">Inicia sesión</a>
         </p>
       </div>
     </div>

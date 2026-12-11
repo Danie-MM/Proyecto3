@@ -2,7 +2,7 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, ViewChild, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -12,6 +12,7 @@ import {
 } from '@angular/forms';
 
 import { AuthService } from '../services/auth.service';
+import { destinoTrasIngreso } from '../destino-tras-ingreso';
 import { GoogleAuthService } from '../services/google-auth.service';
 import { RegistroRequest } from '../models/registro-request';
 
@@ -35,6 +36,7 @@ export class Registro implements AfterViewInit {
   private readonly authService = inject(AuthService);
   private readonly googleAuthService = inject(GoogleAuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   @ViewChild('botonGoogle')
@@ -45,23 +47,15 @@ export class Registro implements AfterViewInit {
 
   hoy = this.aFechaIso(new Date());
 
-  roles = [
-    {
-      valor: 'ADOPTANTE',
-      titulo: 'Adoptante',
-      descripcion: 'Encuentra mascotas disponibles para adopción.'
-    },
-    {
-      valor: 'REFUGIO',
-      titulo: 'Refugio',
-      descripcion: 'Gestiona mascotas y procesos de adopción.'
-    }
-  ];
+
+  formLocal = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    contrasena: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]]
+  });
 
   form = this.fb.group({
     nombreCompleto: ['', [Validators.required, this.validarNombre]],
-    fechaNacimiento: ['', [Validators.required, this.validarNoFutura]],
-    rol: ['', Validators.required]
+    fechaNacimiento: ['', [Validators.required, this.validarNoFutura]]
   });
 
   /**
@@ -136,9 +130,44 @@ export class Registro implements AfterViewInit {
     return `${fecha.getFullYear()}-${mes}-${dia}`;
   }
 
-  /**
-   * Valida los datos del formulario
-  */
+  /** Registra una cuenta con correo y contraseña. */
+  registrarLocal(): void {
+    if (this.cargando) {
+      return;
+    }
+
+    if (this.form.invalid || this.formLocal.invalid) {
+      this.form.markAllAsTouched();
+      this.formLocal.markAllAsTouched();
+      this.mensaje = 'Completa los datos. La contraseña debe tener al menos 8 caracteres.';
+      return;
+    }
+
+    const datos = this.form.getRawValue();
+    const acceso = this.formLocal.getRawValue();
+    this.cargando = true;
+    this.mensaje = '';
+
+    this.authService.registrarLocal({
+      nombreCompleto: datos.nombreCompleto.trim(),
+      fechaNacimiento: datos.fechaNacimiento,
+      email: acceso.email.trim(),
+      contrasena: acceso.contrasena
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: respuesta => {
+        this.cargando = false;
+        this.authService.guardarSesion(respuesta.token);
+        this.authService.guardarUsuario(respuesta.usuario);
+        this.formLocal.reset();
+        void this.router.navigateByUrl(destinoTrasIngreso(this.route.snapshot.queryParamMap.get('returnUrl')), { replaceUrl: true });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.cargando = false;
+        this.mensaje = this.mensajeDeError(error);
+      }
+    });
+  }
+
   private registrar(idToken: string): void {
     if (this.cargando) {
       return;
@@ -156,7 +185,7 @@ export class Registro implements AfterViewInit {
       idToken,
       nombreCompleto: datos.nombreCompleto.trim(),
       fechaNacimiento: datos.fechaNacimiento,
-      rol: datos.rol
+      rol: 'ADOPTANTE'
     };
 
     this.cargando = true;
@@ -173,7 +202,8 @@ export class Registro implements AfterViewInit {
 
           this.mensaje = `Cuenta creada. Bienvenido a PetMatchCR, ${respuesta.usuario.nombreCompleto}.`;
 
-          this.router.navigateByUrl('/comprobar-entorno');
+          void this.router.navigateByUrl(destinoTrasIngreso(this.route.snapshot.queryParamMap.get('returnUrl')),
+            { replaceUrl: true });
         },
 
         error: (error: HttpErrorResponse) => {
