@@ -5,9 +5,17 @@ export interface MascotaData {
     especie: string;
     tamano: string;
     energia: string;
+<<<<<<< HEAD
+    responsableUsuarioId: string;
+    organizacionId: string;
+    disponibilidad: string;
+    activa: boolean;
+    comportamientos: { id: string, nombre: string }[];
+=======
     disponibilidad: 'DISPONIBLE';
     organizacion: { id: string; nombre: string };
     comportamientos: { id: string; nombre: string }[];
+>>>>>>> origin/main
     fotoUrl: string | null;
 }
 

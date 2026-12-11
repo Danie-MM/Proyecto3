@@ -1,6 +1,10 @@
 
 import { inject, Injectable, signal } from '@angular/core';
+<<<<<<< HEAD
+import { BehaviorSubject, Observable } from 'rxjs';
+=======
 import { Observable, finalize, map } from 'rxjs';
+>>>>>>> origin/main
 import { EscriturasHttpService } from '../../../../shared/escrituras-http.service';
 
 import { RegistroRequest } from '../models/registro-request';
@@ -24,6 +28,11 @@ export class AuthService {
 
   private static readonly TOKEN_KEY = 'petmatch_token';
   private static readonly USUARIO_KEY = 'petmatch_usuario';
+
+  // variables que manejan el estado de la sesión
+  private readonly sessionSubject = new BehaviorSubject<boolean>(this.obtenerUsuario() !== null);
+  readonly sesionIniciada$ = this.sessionSubject.asObservable();
+  // 
 
   readonly roles = signal<string[]>([]);
   readonly usuarioEnSesion = signal<UsuarioDto | null>(null);
@@ -67,6 +76,9 @@ export class AuthService {
   /** Guarda el token de autenticación en el almacenamiento local. */
   guardarSesion(token: string): void {
     localStorage.setItem(AuthService.TOKEN_KEY, token);
+    
+    // se encarga de colocar el estado de la sesión en true, para que los componentes puedan reaccionar a este cambio
+    this.sessionSubject.next(true);
   }
 
   /** Obtiene el token almacenado en el navegador. */
@@ -152,5 +164,8 @@ export class AuthService {
     this.usuarioEnSesion.set(null);
     this.roles.set([]);
     this.reactivacionPendiente = null;
+
+    // se encarga de colocar el estado de la sesión en false, para que de la misma manera los componentes puedan reaccionar a este cambio
+    this.sessionSubject.next(false);
   }
 }

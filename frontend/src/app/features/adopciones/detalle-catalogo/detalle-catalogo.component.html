@@ -1,0 +1,34 @@
+<app-header></app-header>
+<main>
+    <button type="button" routerLink="/catalogo" id="volver-button">← Volver</button>
+    <section class="detalle-mascota">
+        <div class="detalle-mascota-container">
+            @if (mascota?.fotoUrl; as foto) {
+            <img [src]="foto" [alt]="'Foto de ' + mascota?.nombre" class="mascota-image">
+            }
+            <div class="datos-mascota">
+                <div class="cabecera-mascota">
+                    <h2>{{ mascota?.nombre }}</h2>
+                    <span class="disponibilidad-mascota">Disponible</span>
+                </div>
+                <p>{{ mascota?.edadEstimadaMeses }} meses · {{ mascota?.tamano | reemplazarTamano }}</p>
+                <p>@for (comportamiento of mascota?.comportamientos; track comportamiento.id) {
+                    {{ comportamiento.nombre }}
+                    @if(!$last) {, }
+                    } @empty {
+                    Sin comportamientos.
+                    }</p>
+                <!-- el primer p muestra datos que todavía no existen en la interfaz de mascota; tengo que cambiarlos o añadirlos al back. no existen todavía;
+                 por lo menos no en la entidad mascota -->
+                <div class="botones-mascota">
+                    <button id="solicitar-button" type="button" routerLink="/solicitud-adopcion"
+                        [state]="{ mascota: mascota }">Solicitar adopción</button>
+                    <button id="contactar-button" type="button">Contactar al refugio</button>
+                    @if(!(authService.sesionIniciada$ | async)) {
+                    <p>Inicia sesión para continuar.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

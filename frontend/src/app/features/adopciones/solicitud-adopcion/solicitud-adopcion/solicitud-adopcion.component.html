@@ -1,0 +1,182 @@
+<app-header></app-header>
+<main>
+    <h1>Solicitar adopción</h1>
+
+    @if (errorOperacion) {
+        <p class="error" role="alert">{{ errorOperacion }}</p>
+    }
+
+    @if (mensajeExito) {
+        <p class="exito" role="status">{{ mensajeExito }}</p>
+    }
+
+    @if (mascotaSeleccionada; as mascota) {
+        <p class="introduccion">
+            Enviá tu solicitud para adoptar a {{ mascota.nombre }}.
+        </p>
+
+        <section id="solicitud-adopcion-section">
+            <article class="resumen-mascota">
+                @if (mascota.fotoUrl) {
+                    <img
+                        [src]="mascota.fotoUrl"
+                        [alt]="'Foto de ' + mascota.nombre">
+                } @else {
+                    <div class="sin-foto">Sin foto disponible</div>
+                }
+
+                <h2>{{ mascota.nombre }}</h2>
+
+                <span class="disponibilidad">
+                    {{ mascota.disponibilidad === 'DISPONIBLE'
+                        ? 'Disponible' : 'No disponible' }}
+                </span>
+            </article>
+
+            <form
+                #formulario="ngForm"
+                (ngSubmit)="formulario.valid && enviarSolicitud(formulario)">
+
+                <label for="motivacion">
+                    ¿Por qué querés adoptar a {{ mascota.nombre }}?
+                </label>
+
+                <textarea
+                    id="motivacion"
+                    name="motivacion"
+                    [(ngModel)]="datosSolicitud.motivacion"
+                    #motivacion="ngModel"
+                    required
+                    minlength="20"
+                    maxlength="1000"
+                    [disabled]="procesando"
+                    [class.campo-invalido]="motivacion.invalid &&
+                        (motivacion.touched || formulario.submitted)"
+                    aria-describedby="ayuda-motivacion">
+                </textarea>
+
+                <small
+                    id="ayuda-motivacion"
+                    [class.error]="motivacion.invalid &&
+                        (motivacion.touched || formulario.submitted)">
+                    Contanos por qué querés adoptar a esta mascota.
+                    Escribí entre 20 y 1000 caracteres.
+                </small>
+
+                <p class="aviso-contacto">
+                    Al enviar, autorizás que te contacten sobre esta solicitud
+                    al correo {{ correoContacto }}.
+                </p>
+
+                <div class="acciones">
+                    <a
+                        [routerLink]="['/catalogo', mascota.nombre]"
+                        [state]="{ mascota: mascota }">
+                        ← Volver a la ficha
+                    </a>
+
+                    <button
+                        type="submit"
+                        id="solicitar-button"
+                        [disabled]="formulario.invalid || procesando ||
+                            !correoContacto || !mascota.activa ||
+                            mascota.disponibilidad !== 'DISPONIBLE'">
+                        {{ procesando ? 'Enviando...' : 'Enviar solicitud' }}
+                    </button>
+                </div>
+            </form>
+        </section>
+    } @else {
+        <p>
+            Para crear una solicitud, elegí una mascota desde su ficha.
+            <a routerLink="/catalogo">Ir al catálogo</a>
+        </p>
+    }
+
+    <h2 id="titulo-solicitudes-activas">Solicitudes de adopción de mascota activas</h2>
+    <section id="solicitudes-activas-section">
+        @if (errorCarga) {
+        <p role="alert">{{ errorCarga }}</p>
+        } @else {
+        @for (solicitud of solicitudesList;
+        track solicitud.solicitudAdopcionId) {
+        <article>
+            <p>Identificador de la mascota: {{ solicitud.mascotaId }}</p>
+            <p>Motivación: {{ solicitud.motivacion }}</p>
+            <p>Contacto: {{ solicitud.contacto }}</p>
+            <button type="button" [disabled]="cargandoDetalle || procesando" (click)="verDetalle(solicitud.solicitudAdopcionId)">Detalles</button>
+            <button type="button" id="cancelar-solicitud-button" [disabled]="procesando"
+                (click)="cancelarSolicitud(solicitud.solicitudAdopcionId, solicitud.version)">
+                Cancelar solicitud
+            </button>
+        </article>
+        } @empty {
+        <p>Aún no has creado solicitudes.</p>
+        }
+        }
+    </section>
+
+    <section id="detalle-solicitud">
+        @if(cargandoDetalle) {
+            <p>Cargando los detalles de la solicitud...</p>
+        }
+
+        @if(errorDetalle) {
+            <p role="alert">{{ errorDetalle }}</p>
+        }
+
+        @if(solicitudDetalle; as solicitud) {
+            <h2>Detalles de la solicitud</h2>
+            <p>
+                <strong>Identificador: </strong>
+                {{ solicitud.solicitudAdopcionId }}
+            </p>
+
+            <p>
+                <strong>Estado: </strong>
+                {{ solicitud.estado }}
+            </p>
+
+            <p>
+                <strong>Versión de la solicitud: </strong>
+                {{ solicitud.version }}
+            </p>
+
+            <p>
+                <strong>Identificador de la mascota: </strong>
+                {{ solicitud.mascotaId }}
+            </p>
+
+            <p>
+                <strong>Motivación: </strong>
+                {{ solicitud.motivacion }}
+            </p>
+
+            <p>
+            <strong>Tipo de contacto:</strong>
+            {{ solicitud.tipoContacto }}
+            </p>
+
+            <p>
+                <strong>Contacto:</strong>
+                {{ solicitud.contacto }}
+            </p>
+
+            <p>
+                <strong>Contacto autorizado en:</strong>
+                {{ solicitud.contactoAutorizadoEn ?? 'No registrado' }}
+            </p>
+
+            @if (solicitud.motivoUltimaDecision) {
+                <p>
+                    <strong>Motivo de la última decisión:</strong>
+                    {{ solicitud.motivoUltimaDecision }}
+                </p>
+            }
+
+            <button type="button" (click)="cerrarDetalle()">
+                Cerrar
+            </button>
+            }
+    </section>
+</main>

@@ -4,6 +4,9 @@ import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import cr.petmatchcr.mascotas.service.ErrorMascota;
+import jakarta.persistence.OptimisticLockException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -48,4 +51,25 @@ class ErroresHttp {
     ResponseEntity<ErrorApi> falloDeDatos(DataAccessException ex) {
         return FallosPersistencia.responder(ex);
     }
+
+    @ExceptionHandler(ErrorMascota.class)
+    ResponseEntity<ErrorApi> errorMascota(ErrorMascota ex) {
+        return ResponseEntity.status(ex.getEstado()).body(
+                ErrorApi.crear(ex.getCodigo(), ex.getMessage())
+        );
+    }
+
+    @ExceptionHandler({
+            OptimisticLockingFailureException.class,
+            OptimisticLockException.class
+    })
+    ResponseEntity<ErrorApi> versionDesactualizada(Exception ex) {
+        return ResponseEntity.status(409).body(
+                ErrorApi.crear(
+                        "VERSION_DESACTUALIZADA",
+                        "El registro ha cambiado. Recargue los datos antes de guardar."
+                )
+        );
+    }
+
 }

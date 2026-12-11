@@ -1,5 +1,7 @@
 package cr.petmatchcr.mascotas.model;
 
+import lombok.Setter;
+
 import java.util.UUID;
 import java.time.Instant;
 import java.util.List;
@@ -8,7 +10,6 @@ import java.util.List;
  * Representa los datos de una mascota dentro del programa.
  * El guardado en la base de datos se realiza en el repositorio
  */
-
 public class Mascota {
 
     // Identificador que recibiremos de la base de datos.
@@ -36,6 +37,7 @@ public class Mascota {
     private boolean activa;
     private boolean tieneFoto;
     private List<Comportamiento> comportamientos = List.of();
+    private String fotoUrl;
 
     /**
      * Construye una mascota con sus datos iniciales.
@@ -109,5 +111,12 @@ public class Mascota {
     public List<Comportamiento> getComportamientos() { return comportamientos; }
     public List<UUID> getComportamientoIds() {
         return comportamientos.stream().map(Comportamiento::id).toList();
+    }
+    public String getFotoUrl() {
+        return fotoUrl;
+    }
+
+    public void setFotoUrl(String fotoUrl) {
+        this.fotoUrl = fotoUrl;
     }
 }

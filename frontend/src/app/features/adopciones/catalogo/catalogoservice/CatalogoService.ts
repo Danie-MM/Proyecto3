@@ -70,4 +70,13 @@ export class CatalogoService {
     getMascotasByEnergia(energia: string): Observable<MascotaData[]> {
         return this.getMascotasByFilter({ energia });
     }
+<<<<<<< HEAD
+
+    getMascotaById(id: string): Observable<MascotaData> {
+        return this.http.get<MascotaData>(`${this.url}/${id}`
+        );
+    }
+
+=======
+>>>>>>> origin/main
 }

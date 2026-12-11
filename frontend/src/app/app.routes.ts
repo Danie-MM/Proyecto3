@@ -9,6 +9,8 @@ import { loggedInGuard } from './features/acceso/auth/guards/logged-in.guard';
 import { ComprobarEntornoComponent } from './features/entorno/comprobar-entorno.component';
 import { entradaMascotasGuard, entradaModulosGuard } from './features/mascotas/entrada-mascotas.guard';
 import { CatalogoComponent } from './features/adopciones/catalogo/catalogo/catalogo.component';
+import { SolicitudAdopcionComponent } from './features/adopciones/solicitud-adopcion/solicitud-adopcion/solicitud-adopcion.component';
+import { DetalleCatalogoComponent } from './features/adopciones/detalle-catalogo/detalle-catalogo.component';
 
 export const routes: Routes = [
   { path: 'solicitudes-refugio', canActivate: [authGuard], loadComponent: () => import('./features/acceso/solicitudes-refugio/solicitudes-refugio.component').then(m => m.SolicitudesRefugioComponent) },
@@ -29,6 +31,26 @@ export const routes: Routes = [
     canActivate: [entradaModulosGuard]
   },
   {
+<<<<<<< HEAD
+    path: 'catalogo',
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        component: CatalogoComponent,
+      },
+      {
+        path: ':id',
+        component: DetalleCatalogoComponent
+      }
+    ]
+  },
+  {
+    path:'solicitud-adopcion',
+    component: SolicitudAdopcionComponent,
+    canActivate: [authGuard]
+=======
     path: 'catalogo', title: 'Mascotas en adopción | PetMatchCR',
     component: CatalogoComponent
   },
@@ -36,6 +58,7 @@ export const routes: Routes = [
     path: 'catalogo/:id', title: 'Ficha de adopción | PetMatchCR',
     loadComponent: () => import('./features/mascotas/publicacion/ficha-publica.component')
       .then(modulo => modulo.FichaPublicaComponent)
+>>>>>>> origin/main
   },
   {
     path: 'mascotas',
