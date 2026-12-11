@@ -1,0 +1,23 @@
+<header>
+    <div class="marca">
+    <span class="huella" aria-hidden="true"></span>
+    <span>PetMatchCR</span>
+</div>
+    <div>
+        <a class="header-content" routerLink="/catalogo" routerLinkActive="activo">Adoptar</a>
+    </div>
+    <div>
+        <a href="" class="header-content" routerLink="/mascotas" routerLinkActive="activo">Mis mascotas</a>
+    </div>
+    <div>
+        <a href="" class="header-content" routerLink="/solicitud-adopcion" routerLinkActive="activo">Solicitudes de adopción</a>
+    </div>
+    <div>
+        @if(authService.sesionIniciada$ | async) {
+        <Button id="button-cuenta" routerLink="/login" (click)="authService.cerrarSesion()">Cerrar sesión</Button>
+        } @else {
+        <button type="button" routerLink="/registro">Crear cuenta</button>
+        <button type="button" routerLink="/login">Iniciar sesión</button>
+        }
+    </div>
+</header>

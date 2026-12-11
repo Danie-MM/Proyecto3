@@ -119,4 +119,9 @@ export class CatalogoService {
         )
     }
 
+    getMascotaById(id: string): Observable<MascotaData> {
+        return this.http.get<MascotaData>(`${this.url}/${id}`
+        );
+    }
+
 }

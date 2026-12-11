@@ -1,90 +1,170 @@
-<!-- crear el dashboard de catálogo; debe consumir las funciones del controller para mostrar las mascotas disponibles, así como
- también permitir las búsqueda de mascotas por filtro -->
+<div class="pantalla-inicial">
+    <app-header></app-header>
 
-<header>
-    <div>PetMatchCR</div>
-    <div>
-        <a class="header-content" routerLink="/catalogo">Adoptar</a>
-    </div>
-    <div>
-        <a href="" class="header-content" routerLink="/mascotas">Mis mascotas</a>
-    </div>
-    <div>
-        <a href="" class="header-content" routerLink="/comprobar-entorno">Comprobar entorno</a>
-    </div>
-    <div>
-        <Button id="button-cuenta" routerLink="/login">Cerrar sesión</Button>
-    </div>
-</header>
-
+    <section class="hero-section">
+        <h1>Una nueva historia<br>comienza con vos.</h1>
+        <img src="/assets/foto_hero_catalogo/hero-perro.jpg" alt="Imagen de mascota" class="hero-image">
+        <div class="hero-buttons">
+            <button type="button"
+                (click)="mascotasDisponibles.scrollIntoView({ behavior: 'smooth', block: 'start' })">Ver
+                mascotas</button>
+            <button type="button" (click)="comoAdoptar.showModal()">Cómo adoptar</button>
+        </div>
+        <dialog #comoAdoptar class="como-adoptar-panel">
+            <h2>¿Cómo realizo una adopción?</h2>
+            <div class="como-adoptar">
+                <p>En la parte de abajo de esta página, encontrarás el catálogo disponible de mascotas. Para adoptar,
+                    deberás:</p>
+                <ol>
+                    <li>Iniciar sesión o crear una cuenta.</li>
+                    <li>Una vez iniciada la sesión, deberás de hacer clic en el botón de "Conocer" ubicado en la tarjeta
+                        de la mascota que te interese.</li>
+                    <li>Estando allí, haz clic en el botón de "Solicitar adopción".</li>
+                    <li>Luego serás redireccionado a la página de Solicitudes de Adopción, en donde, si hiciste clic en
+                        "Solicitar adopción", automáticamente
+                        se seleccionará la mascota.
+                    </li>
+                    <li>Llena todo los datos correspondientes; no pueden quedar vacíos y deben tener formatos válidos.
+                    </li>
+                    <li>Finalmente, confirma que estás de acuerdo con que te contacten al contacto que ingresaste.</li>
+                    <li>¡Listo! La solicitud habrá sido enviada y una de nuestras organizaciones la revisará para
+                        confirmar o rechazar tu solicitud.
+                        Podrás ver su estado en la parte de abajo de la página.</li>
+                </ol>
+                <button type="button" (click)="comoAdoptar.close()">Cerrar</button>
+            </div>
+        </dialog>
+    </section>
+</div>
 <main>
-    <h2>Mascotas en adopción</h2>
-    <form #formulario="ngForm" (ngSubmit)="loadMascotas()" class="form-pets">
+    <div class="main-contents" #mascotasDisponibles>
 
-        <label for="nombre">Nombre</label>
-        <input id="nombre" name="nombre" type="text" placeholder="Buscar por nombre" [(ngModel)]="filtros.nombre">
+        <section class="filtros-section">
+            <h2>Mascotas en adopción</h2>
+            <button type="button" class="filters-button" (click)="panelFiltros.showModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M3 6h18 M6 12h12 M9 18h6" />
+                </svg>
 
-        <label for="especie">Especie</label>
-        <select id="especie" name="especie" [(ngModel)]="filtros.especie">
-            <option [ngValue]="undefined">Todas</option>
-            <option value="PERRO">Perro</option>
-            <option value="GATO">Gato</option>
-        </select>
+                <span id="filter-button-text">Filtros</span>
 
-        <label for="edad">Edad en meses</label>
-        <input id="edad" name="edad" type="number" min="0" step="1" #edadControl="ngModel" [ngModel]="filtros.edadEstimadaMeses"
-            (ngModelChange)="filtros.edadEstimadaMeses = $event ?? undefined">
-        @if (edadControl.hasError('min')) {
-        <small class="error-edad">
-            La edad en meses no puede ser negativa.
-        </small>
-        }
+            </button>
+            <dialog #panelFiltros class="filters-panel">
+                <h2>Filtrar mascotas</h2>
 
-        <label for="tamano">Tamaño</label>
-        <select id="tamano" name="tamano" [(ngModel)]="filtros.tamano">
-            <option [ngValue]="undefined">Todos</option>
-            <option value="PEQUENO">Pequeño</option>
-            <option value="MEDIANO">Mediano</option>
-            <option value="GRANDE">Grande</option>
-        </select>
+                <form #formulario="ngForm" (ngSubmit)="loadMascotas()" class="form-pets">
 
-        <label for="energia">Energía</label>
-        <select id="energia" name="energia" [(ngModel)]="filtros.energia">
-            <option [ngValue]="undefined">Todas</option>
-            <option value="BAJA">Baja</option>
-            <option value="MEDIA">Media</option>
-            <option value="ALTA">Alta</option>
-        </select>
+                    <label for="nombre">Nombre</label>
+                    <input id="nombre" name="nombre" type="text" placeholder="Buscar por nombre"
+                        [(ngModel)]="filtros.nombre">
 
-        <button type="submit" id="filter-button-search" [disabled]="formulario.invalid || cargando">Buscar</button>
+                    <label for="especie">Especie</label>
+                    <select id="especie" name="especie" [(ngModel)]="filtros.especie">
+                        <option [ngValue]="undefined">Todas</option>
+                        <option value="PERRO">Perro</option>
+                        <option value="GATO">Gato</option>
+                    </select>
 
-        <button type="button" (click)="filtros = {}; loadMascotas()" id="filter-button-clean">
-            Limpiar filtros
-        </button>
+                    <label for="edad">Edad en meses</label>
+                    <input id="edad" name="edad" type="number" min="0" step="1" #edadControl="ngModel"
+                        [ngModel]="filtros.edadEstimadaMeses"
+                        (ngModelChange)="filtros.edadEstimadaMeses = $event ?? undefined">
+                    @if (edadControl.hasError('min')) {
+                    <small class="error-edad">
+                        La edad en meses no puede ser negativa.
+                    </small>
+                    }
 
-    </form>
-    <section class="lista-mascota">
-        @for (mascota of catalogoList; track mascota.id) {
-        <article class="tarjeta-mascota">
-            <img [src]="mascota.foto" [alt]="'Foto de' + mascota.nombre" class="foto-mascota">
+                    <label for="tamano">Tamaño</label>
+                    <select id="tamano" name="tamano" [(ngModel)]="filtros.tamano">
+                        <option [ngValue]="undefined">Todos</option>
+                        <option value="PEQUENO">Pequeño</option>
+                        <option value="MEDIANO">Mediano</option>
+                        <option value="GRANDE">Grande</option>
+                    </select>
 
-            <div class="datos-mascota">
-                <h3>{{ mascota.nombre }}</h3>
+                    <label for="energia">Energía</label>
+                    <select id="energia" name="energia" [(ngModel)]="filtros.energia">
+                        <option [ngValue]="undefined">Todas</option>
+                        <option value="BAJA">Baja</option>
+                        <option value="MEDIA">Media</option>
+                        <option value="ALTA">Alta</option>
+                    </select>
+
+                    <button type="submit" id="filter-button-search"
+                        [disabled]="formulario.invalid || cargando">Buscar</button>
+
+                    <button type="button" (click)="filtros = {}; loadMascotas()" id="filter-button-clean">
+                        Limpiar filtros
+                    </button>
+
+                </form>
+
+                <button type="button" class="filters-close-button" (click)="panelFiltros.close()">Cerrar</button>
+
+            </dialog>
+        </section>
+        <section class="lista-mascota">
+            @for (mascota of catalogoList; track mascota.id) {
+            <article class="tarjeta-mascota">
+                <img [src]="mascota.fotoUrl || 'assets/fotos_ejemplo/luna.jpg'" [alt]="'Foto de ' + mascota.nombre" class="foto-mascota">
+
+                <div class="datos-mascota">
+                    <div class="cabecera-mascota">
+                        <h3>{{ mascota.nombre }}</h3>
+                        <span class="disponibilidad-mascota">Disponible</span>
+                    </div>
+                    <!-- <p>Especie: {{ mascota.especie }}</p> -->
+                    <p>{{ mascota.edadEstimadaMeses }} meses · {{ mascota.tamano | reemplazarTamano }}</p>
+                    <!-- <p>Energía: {{ mascota.energia }}</p> -->
+                    <!-- <p>Comportamiento: @for (comportamiento of mascota.comportamientos; track comportamiento.id) {
+
+                    {{ comportamiento.nombre }}
+                    @if(!$last) {, }
+                } @empty {
+                    Sin comportamientos.
+                } -->
+                    <!-- </p> -->
+                    <button id="conocer-button" type="button" [routerLink]="['/catalogo', mascota.nombre]"
+                        [state]="{ mascota: mascota }">Conocer
+                        ↗</button>
+                </div>
+            </article>
+            } @empty {
+            <p>¡Oh no! No hay mascotas para mostrar.</p>
+            }
+            <!-- <dialog #panelMascota class="panel-mascota" aria-labelledby="titulo-panel"
+                (close)="mascotaSeleccionada = null">
+                @if (mascotaSeleccionada; as mascota) {
+                <h2 id="titulo-panel">{{ mascota.nombre }}</h2>
+
+                <img id="foto-mascota-panel" [src]="mascota.fotoUrl" [alt]="'Foto de ' + mascota.nombre">
+
                 <p>Especie: {{ mascota.especie }}</p>
-                <p>Edad estimada en meses: {{ mascota.edadEstimadaMeses }}</p>
+                <p>Edad estimada: {{ mascota.edadEstimadaMeses }} meses</p>
                 <p>Tamaño: {{ mascota.tamano }}</p>
                 <p>Energía: {{ mascota.energia }}</p>
-                <p>Comportamiento: {{ mascota.comportamientos }}</p>
-            </div>
-        </article>
-        } @empty {
-        <p>¡Oh no! No hay mascotas para mostrar.</p>
-        }
-    </section>
+                <p>Comportamiento: Comportamiento: @for (comportamiento of mascota.comportamientos; track
+                    comportamiento.id)
+                    {
+                    {{ comportamiento.nombre }}
+                    @if(!$last) {, }
+                    } @empty {
+                    Sin comportamientos.
+                    }</p>
+                <button id="adoptar-button" type="button" routerLink="/solicitud-adopcion"
+                    [state]="{ mascota: mascota }">Adoptar</button>
+                <button id="cerrar-button" type="button" autofocus (click)="panelMascota.close()">
+                    Cerrar
+                </button>
+                }
+            </dialog> -->
+        </section>
 
-     @if (errorCarga) {
-    <p role="alert">{{ errorCarga }}</p>
-}
+        @if (errorCarga) {
+        <p role="alert">{{ errorCarga }}</p>
+        }
 
         @if (totalPaginas > 0) {
         <nav aria-label="Páginas del catálogo">
@@ -102,6 +182,7 @@
             </button>
         </nav>
         }
+    </div>
 </main>
 
 <footer>

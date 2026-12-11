@@ -4,8 +4,10 @@ import cr.petmatchcr.comun.ErrorApi;
 import cr.petmatchcr.comun.FallosPersistencia;
 import cr.petmatchcr.mascotas.demo.DemoB01Controller;
 import cr.petmatchcr.mascotas.service.ErrorMascota;
+import jakarta.persistence.OptimisticLockException;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -14,7 +16,7 @@ import java.sql.SQLException;
 
 /** Los errores de negocio de B se traducen aquí; común conserva el manejo de infraestructura. */
 @Order(-1)
-@RestControllerAdvice(assignableTypes = {MascotaController.class, DemoB01Controller.class})
+@RestControllerAdvice(assignableTypes = {MascotaController.class, DemoB01Controller.class, SolicitudAdopcionController.class, EventoSolicitudAdopcionController.class})
 public class MascotaErroresHttp {
     @ExceptionHandler(ErrorMascota.class)
     ResponseEntity<ErrorApi> negocio(ErrorMascota ex) {
@@ -39,5 +41,17 @@ public class MascotaErroresHttp {
         };
         if (esperado != null) return negocio(esperado);
         return FallosPersistencia.responder(ex);
+    }
+
+    @ExceptionHandler({
+            OptimisticLockingFailureException.class,
+            OptimisticLockException.class
+    })
+    ResponseEntity<ErrorApi> conflictoVersion(Exception ex) {
+        return negocio(new ErrorMascota(
+                409,
+                "VERSION_DESACTUALIZADA",
+                "La solicitud ha cambiado. Recargue los datos."
+        ));
     }
 }

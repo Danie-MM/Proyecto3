@@ -12,8 +12,8 @@ export interface MascotaData {
     organizacionId: string;
     disponibilidad: string;
     activa: boolean;
-    comportamientos: string;
-    foto: string;
+    comportamientos: { id: string, nombre: string }[];
+    fotoUrl: string | null;
 }
 
 export interface PaginaMascotasData {

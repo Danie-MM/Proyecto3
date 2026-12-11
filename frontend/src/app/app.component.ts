@@ -7,15 +7,16 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-    @if (auth.usuarioEnSesion()) {
+    <!-- @if (auth.usuarioEnSesion()) {
       <nav class="navegacion-modulos" aria-label="Secciones de PetMatchCR">
         <a routerLink="/mascotas" routerLinkActive="actual">Mis mascotas</a>
-        <a routerLink="/catalogo" routerLinkActive="actual">Catálogo</a>
+        <a routerLink="/catalogo" routerLinkActive="actual">Adoptar</a>
         <a routerLink="/mi-ubicacion" routerLinkActive="actual">Mi ubicación</a>
         <a routerLink="/comprobar-entorno" routerLinkActive="actual">Comprobar entorno</a>
+        <a routerLink="/solicitud-adopcion" routerLinkActive="actual">Solicitudes de adopción</a>
 
       </nav>
-    }
+    } -->
     <router-outlet />`,
   styles: [`
     .navegacion-modulos { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 1rem;

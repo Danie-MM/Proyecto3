@@ -1,0 +1,2 @@
+ALTER TABLE solicitud_adopcion
+    ADD COLUMN estado VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE';

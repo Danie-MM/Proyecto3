@@ -6,6 +6,8 @@ import { Registro } from './features/acceso/auth/registro/registro';
 import { ComprobarEntornoComponent } from './features/entorno/comprobar-entorno.component';
 import { authGuard } from './features/acceso/auth/guards/auth.guard';
 import { CatalogoComponent } from './features/adopciones/catalogo/catalogo/catalogo.component';
+import { SolicitudAdopcionComponent } from './features/adopciones/solicitud-adopcion/solicitud-adopcion/solicitud-adopcion.component';
+import { DetalleCatalogoComponent } from './features/adopciones/detalle-catalogo/detalle-catalogo.component';
 
 export const routes: Routes = [
   {
@@ -23,7 +25,22 @@ export const routes: Routes = [
   },
   {
     path: 'catalogo',
-    component: CatalogoComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        component: CatalogoComponent,
+      },
+      {
+        path: ':id',
+        component: DetalleCatalogoComponent
+      }
+    ]
+  },
+  {
+    path:'solicitud-adopcion',
+    component: SolicitudAdopcionComponent,
     canActivate: [authGuard]
   },
   {

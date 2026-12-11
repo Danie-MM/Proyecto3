@@ -1,18 +1,19 @@
-package cr.petmatchcr.mascotas.models;
+package cr.petmatchcr.mascotas.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.antlr.v4.runtime.misc.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-
+@Getter
+@Setter
+@Entity
 public class SolicitudAdopcion {
 
-    /*@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID solicitudAdopcionId;
 
     @Column(nullable = false)
@@ -27,8 +28,9 @@ public class SolicitudAdopcion {
     @Column(length=1000, nullable = false)
     private String motivacion;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String tipoContacto;
+    private TipoContacto tipoContacto;
 
     @Column(length=254, nullable = false)
     private String contacto;
@@ -39,9 +41,13 @@ public class SolicitudAdopcion {
     @Column
     private UUID ultimoDecisorUsuarioId;
 
+    @Column(nullable = false, length = 30)
+    private String estado;
+
+    @Version
+    @Column(nullable = false)
+    private int version;
+
     @Column(length=1000)
     private String motivoUltimaDecision;
-
-     */
-
 }

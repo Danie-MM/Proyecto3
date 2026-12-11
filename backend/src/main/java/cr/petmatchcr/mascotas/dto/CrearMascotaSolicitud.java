@@ -1,10 +1,7 @@
 package cr.petmatchcr.mascotas.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.*;
+
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.validator.constraints.CodePointLength;
@@ -32,12 +29,22 @@ public record CrearMascotaSolicitud(
         @NotEmpty(message = "Elegí al menos una etiqueta de comportamiento.")
         @UniqueElements(message = "Cada etiqueta de comportamiento debe aparecer una sola vez.")
         List<@NotNull(message = "Cada etiqueta debe tener un identificador.") UUID> comportamientoIds,
-        UUID organizacionId
+        UUID organizacionId,
+        @Size(max = 2048, message = "La ruta de la foto es demasiado larga.")
+                String fotoUrl
 ) {
     // Conserva el constructor individual usado durante los primeros pasos de B-01.
     public CrearMascotaSolicitud(String nombre, String especie, Integer edadEstimadaMeses,
                                 String tamano, String energia, List<UUID> comportamientoIds) {
         this(nombre, especie, edadEstimadaMeses, tamano, energia, comportamientoIds, null);
+    }
+    public CrearMascotaSolicitud(
+            String nombre, String especie, Integer edadEstimadaMeses,
+            String tamano, String energia, List<UUID> comportamientoIds,
+            UUID organizacionId) {
+
+        this(nombre, especie, edadEstimadaMeses, tamano, energia,
+                comportamientoIds, organizacionId, null);
     }
 
     public CrearMascotaSolicitud {

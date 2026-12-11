@@ -1,0 +1,2 @@
+ALTER TABLE solicitud_adopcion
+    ADD COLUMN version INTEGER NOT NULL DEFAULT 0;

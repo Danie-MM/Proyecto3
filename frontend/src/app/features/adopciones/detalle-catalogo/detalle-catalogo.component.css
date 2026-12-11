@@ -1,0 +1,224 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #F5F8FC;
+    color: var(--color-text);
+}
+
+header {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+    color: #19445C;
+    padding: 20px 32px;
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    color: #19445C;
+    flex: 1;
+    width: calc(100%);
+    box-sizing: border-box;
+    background-color: #F5F8FC;
+    text-align: center;
+}
+
+header > div:first-child {
+    justify-self: start;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+header > div:last-child {
+    justify-self: end;
+}
+
+.header-content {
+    display: inline-block;
+    position: relative;
+    text-decoration: none;
+    color: #19445C;
+    font-weight: bold;
+    padding-bottom: 4px;
+}
+
+.header-content::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: #19445C;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s ease-in-out;
+}
+
+.header-content:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+#button-cuenta {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: #245b78;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#button-cuenta:hover {
+    background-color: #19445C;
+    color: var(--color-white);
+}
+
+#volver-button {
+    display: block;
+    margin: 20px auto 20px 32px;
+    color: white;
+    background-color: rgb(139, 139, 139);
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    width: 100px;
+    height: 40px;
+}
+
+#volver-button:hover {
+    background-color: rgb(100, 100, 100);
+}
+
+
+/* los estilos anteriores se comparten con el componente de catálogo. la mejor opción es crear un componente compartido en donde esté el html y CSS; html porque
+ambos componentes tienen exactamente el mismo header */
+
+.detalle-mascota {
+    width: 100%;
+    max-width: 1100px;
+    box-sizing: border-box;
+    margin: 48px auto auto;
+    padding: 24px 32px;
+}
+
+.detalle-mascota-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+    text-align: left;
+}
+
+.mascota-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 0.8;
+    object-fit: cover;
+    border-radius: 32px;
+}
+
+.datos-mascota {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.cabecera-mascota {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.cabecera-mascota h2 {
+    margin: 0;
+    font-size: 48px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.disponibilidad-mascota {
+    padding: 4px 16px;
+    border-radius: 40px;
+    background-color: #dcf4d9;
+    color: #23652b;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.datos-mascota p {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.4;
+}
+
+.botones-mascota {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.botones-mascota button {
+    box-sizing: border-box;
+    width: 300px;
+    height: 56px;
+    min-height: 46px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 15px;
+    font-size: 24px;
+    text-align: center;
+}
+
+.botones-mascota p {
+    text-align: center;
+    color: #687b89;
+}
+
+@media (max-width: 700px) {
+    .detalle-mascota-container {
+        grid-template-columns: 1fr;
+    }
+
+    .cabecera-mascota h2 {
+        font-size: 36px;
+    }
+}
+
+#solicitar-button {
+    background-color: #245b78;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#solicitar-button:hover {
+    background-color: #19445C;
+    color: var(--color-white);
+}
+
+#contactar-button {
+    background-color: #F9DED5;
+    color: #BA4732;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#contactar-button:hover {
+    background-color: #f7d5ca;;
+}

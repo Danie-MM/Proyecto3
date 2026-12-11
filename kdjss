@@ -1,0 +1,65 @@
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/controller/EventoSolicitudAdopcionController.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/controller/SolicitudAdopcionController.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/dto/EventoSolicitudAdopcionDTO.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/dto/SolicitudAdopcionDTO.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/mapper/EventoSolicitudAdopcionMapper.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/mapper/SolicitudAdopcionMapper.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/model/EstadoSolicitudAdopcion.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/model/EventoSolicitudAdopcion.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/model/TipoContacto.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/repository/EventoSolicitudAdopcionRepository.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/repository/IntentosSolicitudAdopcionRepository.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/repository/SolicitudAdopcionRepository.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/service/EventoSolicitudAdopcionService.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/cr/petmatchcr/mascotas/service/SolicitudAdopcionService.java', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/resources/db/migration/V11__crear_solicitud_adopcion.sql', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/resources/db/migration/V12__agregar_foto_mascota.sql', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/resources/db/migration/V13__agregar_estado_solicitud_adopcion.sql', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/resources/db/migration/V14__agregar_version_solicitud_adopcion.sql', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/resources/db/migration/V15__crear_evento_solicitud_adopcion.sql', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/resources/db/migration/V16__solicitud_adopcion_activa_unica.sql', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'backend/src/main/resources/db/migration/V17__completar_solicitudes_adopcion.sql', CRLF will be replaced by LF the next time Git touches it
+backend/src/main/java/cr/petmatchcr/comun/ErroresHttp.java
+backend/src/main/java/cr/petmatchcr/mascotas/controller/EventoSolicitudAdopcionController.java
+backend/src/main/java/cr/petmatchcr/mascotas/controller/MascotaErroresHttp.java
+backend/src/main/java/cr/petmatchcr/mascotas/controller/SolicitudAdopcionController.java
+backend/src/main/java/cr/petmatchcr/mascotas/dto/CrearMascotaSolicitud.java
+backend/src/main/java/cr/petmatchcr/mascotas/dto/EventoSolicitudAdopcionDTO.java
+backend/src/main/java/cr/petmatchcr/mascotas/dto/MascotaPrivadaRespuesta.java
+backend/src/main/java/cr/petmatchcr/mascotas/dto/SolicitudAdopcionDTO.java
+backend/src/main/java/cr/petmatchcr/mascotas/mapper/EventoSolicitudAdopcionMapper.java
+backend/src/main/java/cr/petmatchcr/mascotas/mapper/SolicitudAdopcionMapper.java
+backend/src/main/java/cr/petmatchcr/mascotas/model/AccionSolicitudAdopcion.java
+backend/src/main/java/cr/petmatchcr/mascotas/model/EstadoSolicitudAdopcion.java
+backend/src/main/java/cr/petmatchcr/mascotas/model/EventoSolicitudAdopcion.java
+backend/src/main/java/cr/petmatchcr/mascotas/model/Mascota.java
+backend/src/main/java/cr/petmatchcr/mascotas/model/SolicitudAdopcion.java
+backend/src/main/java/cr/petmatchcr/mascotas/model/TipoContacto.java
+backend/src/main/java/cr/petmatchcr/mascotas/repository/EventoSolicitudAdopcionRepository.java
+backend/src/main/java/cr/petmatchcr/mascotas/repository/IntentosSolicitudAdopcionRepository.java
+backend/src/main/java/cr/petmatchcr/mascotas/repository/MascotaRepository.java
+backend/src/main/java/cr/petmatchcr/mascotas/repository/SolicitudAdopcionRepository.java
+backend/src/main/java/cr/petmatchcr/mascotas/service/CatalogoService.java
+backend/src/main/java/cr/petmatchcr/mascotas/service/EventoSolicitudAdopcionService.java
+backend/src/main/java/cr/petmatchcr/mascotas/service/SolicitudAdopcionService.java
+backend/src/main/resources/db/migration/V11__crear_solicitud_adopcion.sql
+backend/src/main/resources/db/migration/V12__agregar_foto_mascota.sql
+backend/src/main/resources/db/migration/V13__agregar_estado_solicitud_adopcion.sql
+backend/src/main/resources/db/migration/V14__agregar_version_solicitud_adopcion.sql
+backend/src/main/resources/db/migration/V15__crear_evento_solicitud_adopcion.sql
+backend/src/main/resources/db/migration/V16__solicitud_adopcion_activa_unica.sql
+backend/src/main/resources/db/migration/V17__completar_solicitudes_adopcion.sql
+frontend/src/app/app.component.ts
+frontend/src/app/app.routes.ts
+frontend/src/app/features/acceso/auth/services/auth.service.ts
+frontend/src/app/features/adopciones/catalogo/catalogo/catalogo.component.css
+frontend/src/app/features/adopciones/catalogo/catalogo/catalogo.component.html
+frontend/src/app/features/adopciones/catalogo/catalogo/catalogo.component.ts
+frontend/src/app/features/adopciones/catalogo/catalogointerface/CatalogoData.ts
+frontend/src/app/features/adopciones/catalogo/catalogoservice/CatalogoService.ts
+frontend/src/app/features/adopciones/solicitud-adopcion/solicitud-adopcion-interface/SolicitudAdopcionData.ts
+frontend/src/app/features/adopciones/solicitud-adopcion/solicitud-adopcion-service/SolicitudAdopcionService.ts
+frontend/src/app/features/adopciones/solicitud-adopcion/solicitud-adopcion/solicitud-adopcion.component.css
+frontend/src/app/features/adopciones/solicitud-adopcion/solicitud-adopcion/solicitud-adopcion.component.html
+frontend/src/app/features/adopciones/solicitud-adopcion/solicitud-adopcion/solicitud-adopcion.component.spec.ts
+frontend/src/app/features/adopciones/solicitud-adopcion/solicitud-adopcion/solicitud-adopcion.component.ts
