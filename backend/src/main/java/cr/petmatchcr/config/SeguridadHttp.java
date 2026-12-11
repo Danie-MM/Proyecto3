@@ -1,3 +1,4 @@
+
 package cr.petmatchcr.config;
 
 import cr.petmatchcr.comun.ErrorApi;
@@ -23,11 +24,12 @@ class SeguridadHttp {
     @Bean
     SecurityFilterChain rutas(HttpSecurity http, Environment entorno, ObjectMapper json) throws Exception {
         boolean pruebaTecnica = entorno.acceptsProfiles(Profiles.of("local", "test"));
+
         var rutas = PathPatternRequestMatcher.withDefaults();
         var guardar = rutas.matcher(HttpMethod.POST, "/api/v1/pruebas-entorno");
         var consultar = rutas.matcher(HttpMethod.GET, "/api/v1/pruebas-entorno/{id}");
 
-        // --- 1. Rutas de tus módulos (Campañas y Aportes) ---
+        // --- 1. Rutas de los módulos Campañas y Aportes ---
         var campanias = rutas.matcher("/api/v1/campanias/**");
         var aportes = rutas.matcher("/api/v1/aportes/**");
 
@@ -35,41 +37,58 @@ class SeguridadHttp {
             reglas.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll();
             reglas.requestMatchers("/error").permitAll();
 
-            // --- 2. Permiso libre para Campañas y Aportes ---
+            // --- 2. Consulta pública y acceso a los módulos ---
             reglas.requestMatchers(campanias, aportes).permitAll();
 
             if (pruebaTecnica) {
                 reglas.requestMatchers(guardar, consultar).permitAll();
             }
+
             reglas.anyRequest().denyAll();
         });
 
-        // --- 3. Apagar bloqueo CSRF para Campañas y Aportes (necesario para Postman) ---
+        // --- 3. Protección CSRF para Angular ---
         http.csrf(csrf -> {
+            csrf.spa();
+
+            // Únicamente se excluye la prueba técnica en local y test.
             if (pruebaTecnica) {
-                csrf.ignoringRequestMatchers(guardar, campanias, aportes);
-            } else {
-                csrf.ignoringRequestMatchers(campanias, aportes);
+                csrf.ignoringRequestMatchers(guardar);
             }
         });
 
+        // --- 4. Configuración de respuestas de seguridad ---
         http.formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
                 .exceptionHandling(errores -> errores
-                        .authenticationEntryPoint((req, res, ex) -> responder(res, json, 401,
-                                "AUTENTICACION_REQUERIDA", "Esta ruta requiere autenticación."))
-                        .accessDeniedHandler((req, res, ex) -> responder(res, json, 403,
-                                "ACCESO_DENEGADO", "No tenés permiso para realizar esta operación.")));
+                        .authenticationEntryPoint((req, res, ex) -> responder(
+                                res, json, 401,
+                                "AUTENTICACION_REQUERIDA",
+                                "Esta ruta requiere autenticación."
+                        ))
+                        .accessDeniedHandler((req, res, ex) -> responder(
+                                res, json, 403,
+                                "ACCESO_DENEGADO",
+                                "No tenés permiso para realizar esta operación."
+                        )));
+
         return http.build();
     }
 
-    private void responder(HttpServletResponse respuesta, ObjectMapper json, int estado,
-                           String codigo, String mensaje) throws IOException {
+    private void responder(
+            HttpServletResponse respuesta,
+            ObjectMapper json,
+            int estado,
+            String codigo,
+            String mensaje
+    ) throws IOException {
         respuesta.setStatus(estado);
         respuesta.setContentType(MediaType.APPLICATION_JSON_VALUE);
         respuesta.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        respuesta.getWriter().write(json.writeValueAsString(ErrorApi.crear(codigo, mensaje)));
+        respuesta.getWriter().write(
+                json.writeValueAsString(ErrorApi.crear(codigo, mensaje))
+        );
     }
 }

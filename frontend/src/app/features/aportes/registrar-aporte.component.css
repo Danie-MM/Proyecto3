@@ -1,0 +1,193 @@
+main {
+    width: min(940px, calc(100% - 40px));
+    margin: auto;
+    padding: 40px 0 60px;
+}
+
+.seccion {
+    color: #39694d;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    margin: 0 0 8px;
+}
+
+h1, h2, h3 {
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin: 0;
+}
+
+h1 {
+    font-size: clamp(28px, 4vw, 40px);
+}
+
+h2 {
+    font-size: 22px;
+}
+
+h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.intro {
+    max-width: 68ch;
+    margin: 12px 0 26px;
+}
+
+.tarjeta {
+    padding: 26px;
+    border: 1px solid #d8e0d7;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+form {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.fila-dos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.campo {
+    display: grid;
+    gap: 6px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 650;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    min-height: 42px;
+    border: 1px solid #acbcae;
+    border-radius: 7px;
+    background: #fcfdfb;
+    color: #233830;
+    font: inherit;
+}
+
+input:disabled, select:disabled, textarea:disabled {
+    background: #f0f3ee;
+    color: #526659;
+}
+
+textarea {
+    resize: vertical;
+}
+
+small, dt {
+    color: #526659;
+    font-size: 13px;
+}
+
+.grupo-inline {
+    display: flex;
+    gap: 8px;
+}
+
+.grupo-inline button {
+    white-space: nowrap;
+}
+
+button, .boton-link {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    border-radius: 7px;
+    border: 1px solid #236447;
+    padding: 8px 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #236447;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+button.secundario {
+    color: #235a41;
+    background: #eff5ef;
+}
+
+.panel-confirmacion {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #236447;
+    background: #f6faf6;
+}
+
+.importe-destacado {
+    font-size: 20px;
+    font-weight: 700;
+    color: #236447;
+}
+
+.nota-sin-cobro {
+    margin: 14px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff8eb;
+    border: 1px solid #e6cfa3;
+    color: #5e4418;
+    font-size: 14px;
+}
+
+.acciones-confirmacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.resultado, .error, .aviso {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+}
+
+.resultado {
+    background: #e9f2e9;
+    border: 1px solid #c3dbc3;
+}
+
+.error {
+    border-left: 4px solid #b85f32;
+    background: #fff2e7;
+    color: #743c21;
+}
+
+.aviso {
+    background: #f6f7f3;
+    border: 1px solid #d8e0d7;
+    color: #526659;
+}
+
+dl {
+    margin: 0;
+}
+
+dt {
+    font-weight: 650;
+}
+
+dd {
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+    .fila-dos {
+        grid-template-columns: 1fr;
+    }
+}

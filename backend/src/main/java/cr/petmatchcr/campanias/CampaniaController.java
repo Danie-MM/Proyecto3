@@ -1,11 +1,11 @@
 package cr.petmatchcr.campanias;
 
+import cr.petmatchcr.comun.PaginaRespuesta;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,39 +20,42 @@ public class CampaniaController {
     }
 
     @PostMapping
-    public ResponseEntity<CampaniaPublicaRespuesta> crearCampania(
+    public ResponseEntity<CampaniaCreadaRespuesta> crearCampania(
+            @RequestHeader(value = "X-Actor-Id", required = false) String actorId,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody CampaniaCreacionRequest request) {
 
-        var resultado = campaniaService.crearCampania(idempotencyKey, request);
+        var resultado = campaniaService.crearCampania(actorId, idempotencyKey, request);
         if (resultado.duplicadaPorIdempotencia()) {
             return ResponseEntity.ok(resultado.respuesta());
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(resultado.respuesta());
+        URI location = URI.create("/api/v1/campanias/" + resultado.respuesta().id());
+        return ResponseEntity.created(location).body(resultado.respuesta());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CampaniaPublicaRespuesta> obtenerCampaniaPorId(@PathVariable UUID id) {
-        return ResponseEntity.ok(campaniaService.obtenerPorId(id));
+    @GetMapping("/{campaniaId}")
+    public ResponseEntity<CampaniaPublicaRespuesta> obtenerCampaniaPorId(@PathVariable UUID campaniaId) {
+        return ResponseEntity.ok(campaniaService.obtenerPorId(campaniaId));
     }
 
     @GetMapping
-    public ResponseEntity<Page<CampaniaPublicaRespuesta>> listarCampanias(
+    public ResponseEntity<PaginaRespuesta<CampaniaPublicaRespuesta>> listarCampanias(
             @RequestParam(required = false) UUID organizacionId,
             @RequestParam(required = false) String estado,
             @RequestParam(required = false) Boolean vigentes,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "20") int limite) {
 
-        return ResponseEntity.ok(campaniaService.listar(organizacionId, estado, vigentes, page, size));
+        return ResponseEntity.ok(campaniaService.listar(organizacionId, estado, vigentes, pagina, limite));
     }
 
-    @PatchMapping("/{id}/estado")
+    @PatchMapping("/{campaniaId}/estado")
     public ResponseEntity<CampaniaPublicaRespuesta> cambiarEstadoCampania(
-            @PathVariable UUID id,
+            @RequestHeader(value = "X-Actor-Id", required = false) String actorId,
+            @PathVariable UUID campaniaId,
             @RequestBody Map<String, String> body) {
 
         String nuevoEstado = body != null ? body.get("estado") : null;
-        return ResponseEntity.ok(campaniaService.cambiarEstado(id, nuevoEstado));
+        return ResponseEntity.ok(campaniaService.cambiarEstado(actorId, campaniaId, nuevoEstado));
     }
 }

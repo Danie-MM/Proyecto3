@@ -1,0 +1,262 @@
+<main>
+    <p class="seccion">BLOQUE E · HISTORIA E-01</p>
+    <h1>Campañas de organizaciones</h1>
+    <p class="intro">
+        Creá campañas como representante de una organización activa y consultá el catálogo público disponible para recibir aportes.
+    </p>
+
+    <!-- SECCIÓN 1: CREACIÓN DE CAMPAÑA -->
+    <section class="tarjeta">
+        <p class="seccion">REPRESENTANTE DE ORGANIZACIÓN</p>
+        <h2>Crear nueva campaña</h2>
+
+        <form (ngSubmit)="crearCampania()" novalidate>
+            <div class="fila-dos">
+                <div class="campo">
+                    <label for="org-crear">Organización destino</label>
+                    <select id="org-crear" name="organizacionId" [(ngModel)]="organizacionId" [disabled]="creando">
+                        @for (org of organizaciones; track org.id) {
+                            <option [value]="org.id">{{ org.nombre }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="clave-idem">Clave de idempotencia (Idempotency-Key)</label>
+                    <div class="grupo-inline">
+                        <input
+                                id="clave-idem"
+                                name="idempotencyKey"
+                                [(ngModel)]="idempotencyKey"
+                                [disabled]="creando"
+                                autocomplete="off"
+                                spellcheck="false">
+                        <button type="button" class="secundario" (click)="regenerarClave()" [disabled]="creando">
+                            Nueva clave
+                        </button>
+                    </div>
+                    <small>Si reenviás con la misma clave y datos devuelve 200 sin duplicar; con datos distintos devuelve 409.</small>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label for="nombre-campania">Nombre de la campaña</label>
+                <input
+                        id="nombre-campania"
+                        name="nombre"
+                        [(ngModel)]="nombre"
+                        [disabled]="creando"
+                        maxlength="150"
+                        placeholder="Ej. Esterilización comunitaria Siquirres 2026">
+                <small>Entre 3 y 150 caracteres útiles ({{ nombre.trim().length }}/150).</small>
+            </div>
+
+            <div class="campo">
+                <label for="desc-campania">Descripción</label>
+                <textarea
+                        id="desc-campania"
+                        name="descripcion"
+                        rows="3"
+                        [(ngModel)]="descripcion"
+                        [disabled]="creando"
+                        maxlength="2000"
+                        placeholder="Detalle del objetivo, insumos veterinarios o alimento requerido..."></textarea>
+                <small>Entre 1 y 2000 caracteres útiles ({{ descripcion.trim().length }}/2000).</small>
+            </div>
+
+            <div class="fila-dos">
+                <div class="campo">
+                    <label for="fecha-inicio">Fecha de inicio (YYYY-MM-DD)</label>
+                    <input
+                            id="fecha-inicio"
+                            name="fechaInicio"
+                            type="date"
+                            [(ngModel)]="fechaInicio"
+                            [disabled]="creando">
+                </div>
+
+                <div class="campo">
+                    <label for="fecha-fin">Fecha de fin (YYYY-MM-DD)</label>
+                    <input
+                            id="fecha-fin"
+                            name="fechaFin"
+                            type="date"
+                            [(ngModel)]="fechaFin"
+                            [disabled]="creando">
+                </div>
+            </div>
+
+            <button type="submit" [disabled]="creando">
+                {{ creando ? 'Guardando campaña...' : 'Publicar campaña' }}
+            </button>
+        </form>
+
+        <div aria-live="polite">
+            @if (creando) {
+                <p class="aviso" role="status">Registrando campaña en el servidor...</p>
+            }
+            @if (errorCreacion) {
+                <p class="error" role="alert">{{ errorCreacion }}</p>
+            }
+            @if (campaniaCreada; as creada) {
+                <div class="resultado">
+                    <h3>Campaña registrada correctamente</h3>
+                    <dl>
+                        <dt>ID asignado</dt>
+                        <dd><code>{{ creada.id }}</code></dd>
+                        <dt>Estado y disponibilidad</dt>
+                        <dd>{{ creada.estado }} · {{ creada.disponibleParaAporte ? 'Disponible para aportes' : 'No disponible para aportes' }}</dd>
+                        <dt>Creada en (UTC) · Versión</dt>
+                        <dd>{{ creada.creadoEn }} · v{{ creada.version }}</dd>
+                    </dl>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: DETALLE PÚBLICO DE CAMPAÑA -->
+    @if (cargandoDetalle || errorDetalle || campaniaDetalle) {
+        <section class="tarjeta bloque-espacio" aria-live="polite">
+            <p class="seccion">CONSULTA PÚBLICA POR ID</p>
+            <h2>Detalle de campaña</h2>
+
+            @if (cargandoDetalle) {
+                <p class="aviso" role="status">Consultando detalle de campaña...</p>
+            }
+            @if (errorDetalle) {
+                <p class="error" role="alert">{{ errorDetalle }}</p>
+            }
+            @if (campaniaDetalle; as det) {
+                <div class="resultado">
+                    <h3>{{ det.nombre }}</h3>
+                    <p class="descripcion-detalle">{{ det.descripcion }}</p>
+                    <dl>
+                        <dt>ID de campaña</dt>
+                        <dd><code>{{ det.id }}</code></dd>
+                        <dt>Organización</dt>
+                        <dd>{{ nombreOrganizacion(det.organizacionId) }} (<code>{{ det.organizacionId }}</code>)</dd>
+                        <dt>Vigencia (America/Costa_Rica)</dt>
+                        <dd>Del {{ det.fechaInicio }} al {{ det.fechaFin }}</dd>
+                        <dt>Estado · Disponibilidad</dt>
+                        <dd>
+                            <strong>{{ det.estado }}</strong> ·
+                            {{ det.disponibleParaAporte ? 'Disponible para recibir aportes' : 'No disponible para aportes' }}
+                        </dd>
+                    </dl>
+
+                    @if (det.disponibleParaAporte) {
+                        <a
+                                class="boton-link"
+                                routerLink="/aportes/nuevo"
+                                [queryParams]="{ organizacionId: det.organizacionId, campaniaId: det.id }">
+                            Registrar aporte para esta campaña (E-02)
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    <!-- SECCIÓN 3: LISTADO PAGINADO Y FILTROS -->
+    <section class="tarjeta bloque-espacio">
+        <p class="seccion">CATÁLOGO PÚBLICO</p>
+        <h2>Explorar campañas</h2>
+
+        <form class="filtros" (ngSubmit)="cargarCampanias(true)">
+            <div class="campo">
+                <label for="filtro-org">Organización</label>
+                <select id="filtro-org" name="filtroOrganizacionId" [(ngModel)]="filtroOrganizacionId">
+                    <option value="">Todas las organizaciones</option>
+                    @for (org of organizaciones; track org.id) {
+                        <option [value]="org.id">{{ org.nombre }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="filtro-estado">Estado</label>
+                <select id="filtro-estado" name="filtroEstado" [(ngModel)]="filtroEstado">
+                    <option value="">Todos los estados</option>
+                    <option value="ACTIVA">ACTIVA</option>
+                    <option value="PAUSADA">PAUSADA</option>
+                    <option value="CERRADA">CERRADA</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="filtro-vigentes">Vigencia</label>
+                <select id="filtro-vigentes" name="filtroVigentes" [(ngModel)]="filtroVigentes">
+                    <option value="">Todas</option>
+                    <option value="true">Solo vigentes y disponibles</option>
+                    <option value="false">Incluir no vigentes</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="filtro-limite">Por página (1-100)</label>
+                <input id="filtro-limite" name="limite" type="number" min="1" max="100" [(ngModel)]="limite">
+            </div>
+
+            <div class="acciones-filtros">
+                <button type="submit" [disabled]="cargandoLista">Filtrar</button>
+                <button type="button" class="secundario" (click)="limpiarFiltros()" [disabled]="cargandoLista">Limpiar</button>
+            </div>
+        </form>
+
+        <div aria-live="polite">
+            @if (cargandoLista) {
+                <p class="aviso" role="status">Cargando campañas...</p>
+            } @else if (errorLista) {
+                <p class="error" role="alert">{{ errorLista }}</p>
+            } @else if (campanias.length === 0) {
+                <p class="vacio">No hay campañas que coincidan con los filtros seleccionados.</p>
+            } @else {
+                <p class="resumen-paginacion">
+                    Mostrando {{ campanias.length }} de {{ totalElementos }} campañas (Página {{ pagina + 1 }}).
+                </p>
+
+                <div class="lista-campanias">
+                    @for (item of campanias; track item.id) {
+                        <article class="item-campania">
+                            <div class="cabecera-item">
+                                <div>
+                                    <h3>{{ item.nombre }}</h3>
+                                    <small>{{ nombreOrganizacion(item.organizacionId) }} · Del {{ item.fechaInicio }} al {{ item.fechaFin }}</small>
+                                </div>
+                                <span class="insignia" [class.disponible]="item.disponibleParaAporte">
+                  {{ item.estado }} · {{ item.disponibleParaAporte ? 'Disponible' : 'No disponible' }}
+                </span>
+                            </div>
+
+                            <p class="descripcion-corta">{{ item.descripcion }}</p>
+
+                            <div class="acciones-item">
+                                <button type="button" class="secundario" (click)="verDetalle(item.id)">
+                                    Ver detalle público
+                                </button>
+                                @if (item.disponibleParaAporte) {
+                                    <a
+                                            class="boton-link"
+                                            routerLink="/aportes/nuevo"
+                                            [queryParams]="{ organizacionId: item.organizacionId, campaniaId: item.id }">
+                                        Donar a esta campaña
+                                    </a>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+
+                <div class="paginacion">
+                    <button type="button" class="secundario" (click)="paginaAnterior()" [disabled]="pagina === 0">
+                        Anterior
+                    </button>
+                    <span>Página {{ pagina + 1 }}</span>
+                    <button type="button" class="secundario" (click)="paginaSiguiente()" [disabled]="!hayPaginaSiguiente">
+                        Siguiente
+                    </button>
+                </div>
+            }
+        </div>
+    </section>
+</main>

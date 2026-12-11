@@ -1,0 +1,231 @@
+<main>
+    <p class="seccion">BLOQUE E · HISTORIA E-03</p>
+    <h1>Historial y consulta de aportes</h1>
+    <p class="intro">
+        Consultá tus aportes realizados (<strong>PROPIOS</strong>) o los aportes recibidos por tu organización autorizada (<strong>RECIBIDOS</strong>), con aislamiento estricto por actor.
+    </p>
+
+    <!-- SELECTOR DE VISTA PROPIOS / RECIBIDOS -->
+    <div class="selector-vista" role="tablist" aria-label="Tipo de consulta de aportes">
+        <button
+                type="button"
+                [class.secundario]="vista !== 'PROPIOS'"
+                (click)="cambiarVista('PROPIOS')">
+            PROPIOS (Mis aportes)
+        </button>
+        <button
+                type="button"
+                [class.secundario]="vista !== 'RECIBIDOS'"
+                (click)="cambiarVista('RECIBIDOS')">
+            RECIBIDOS (Por organización)
+        </button>
+        <a class="boton-link secundario-link" routerLink="/aportes/nuevo">
+            + Registrar nuevo aporte
+        </a>
+    </div>
+
+    <!-- FILTROS Y LISTADO -->
+    <section class="tarjeta">
+        <p class="seccion">VISTA ACTUAL: {{ vista }}</p>
+        <h2>{{ vista === 'PROPIOS' ? 'Aportes del usuario en sesión' : 'Aportes recibidos por organización' }}</h2>
+
+        <form class="filtros" (ngSubmit)="consultarAportes(true)" novalidate>
+            <div class="campo">
+                <label for="hist-org">
+                    Organización {{ vista === 'RECIBIDOS' ? '(obligatoria)' : '(filtro opcional)' }}
+                </label>
+                <select id="hist-org" name="filtroOrganizacionId" [(ngModel)]="filtroOrganizacionId">
+                    <option value="">{{ vista === 'RECIBIDOS' ? '-- Sin organización (probar error 400) --' : 'Todas las organizaciones' }}</option>
+                    @for (org of organizaciones; track org.id) {
+                        <option [value]="org.id">{{ org.nombre }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="hist-campania">ID de campaña (opcional)</label>
+                <input
+                        id="hist-campania"
+                        name="filtroCampaniaId"
+                        [(ngModel)]="filtroCampaniaId"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="UUID de campaña">
+            </div>
+
+            <div class="campo">
+                <label for="hist-estado">Estado</label>
+                <select id="hist-estado" name="filtroEstado" [(ngModel)]="filtroEstado">
+                    <option value="">Todos</option>
+                    <option value="PENDIENTE">PENDIENTE</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="hist-modo">Modo</label>
+                <select id="hist-modo" name="filtroModo" [(ngModel)]="filtroModo">
+                    <option value="">Todos</option>
+                    <option value="PRUEBA">PRUEBA</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="hist-desde">Desde (YYYY-MM-DD CR)</label>
+                <input id="hist-desde" name="filtroDesde" type="date" [(ngModel)]="filtroDesde">
+            </div>
+
+            <div class="campo">
+                <label for="hist-hasta">Hasta (YYYY-MM-DD CR)</label>
+                <input id="hist-hasta" name="filtroHasta" type="date" [(ngModel)]="filtroHasta">
+            </div>
+
+            <div class="campo">
+                <label for="hist-limite">Por página (1-100)</label>
+                <input id="hist-limite" name="limite" type="number" min="1" max="100" [(ngModel)]="limite">
+            </div>
+
+            <div class="acciones-filtros">
+                <button type="submit" [disabled]="cargandoLista">Consultar</button>
+                <button type="button" class="secundario" (click)="limpiarFiltros()" [disabled]="cargandoLista">
+                    Limpiar filtros
+                </button>
+            </div>
+        </form>
+
+        <div aria-live="polite">
+            @if (cargandoLista) {
+                <p class="aviso" role="status">Consultando aportes en el servidor...</p>
+            } @else if (errorLista) {
+                <p class="error" role="alert">{{ errorLista }}</p>
+            } @else if (aportes.length === 0) {
+                <p class="vacio">
+                    No se encontraron aportes para esta consulta (<code>elementos: []</code>).
+                </p>
+            } @else {
+                <p class="resumen-paginacion">
+                    Mostrando {{ aportes.length }} de {{ totalElementos }} aportes · Página {{ pagina + 1 }} (límite {{ limite }}).
+                </p>
+
+                <div class="lista-aportes">
+                    @for (item of aportes; track item.id) {
+                        <article class="item-aporte">
+                            <div class="cabecera-item">
+                                <div>
+                                    <strong class="monto-item">{{ item.moneda }} {{ item.monto }}</strong>
+                                    <p class="meta-item">
+                                        Destino: {{ nombreOrganizacion(item.organizacionId) }}
+                                        @if (item.campaniaId) {
+                                            · Campaña: <code>{{ item.campaniaId }}</code>
+                                        } @else {
+                                            · Aporte directo sin campaña
+                                        }
+                                    </p>
+                                </div>
+                                <span class="insignia">{{ item.estado }} · {{ item.modo }}</span>
+                            </div>
+
+                            <dl class="datos-resumen">
+                                <div>
+                                    <dt>Referencia de operación</dt>
+                                    <dd><code>{{ item.referenciaOperacion }}</code></dd>
+                                </div>
+                                <div>
+                                    <dt>Creado en (UTC)</dt>
+                                    <dd>{{ item.creadoEn }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Confirmado en</dt>
+                                    <dd>{{ item.confirmadoEn ?? 'null (pendiente)' }}</dd>
+                                </div>
+                            </dl>
+
+                            <button type="button" class="secundario" (click)="verDetalle(item.id)">
+                                Ver detalle del aporte
+                            </button>
+                        </article>
+                    }
+                </div>
+
+                <div class="paginacion">
+                    <button type="button" class="secundario" (click)="paginaAnterior()" [disabled]="pagina === 0">
+                        Anterior
+                    </button>
+                    <span>Página {{ pagina + 1 }}</span>
+                    <button type="button" class="secundario" (click)="paginaSiguiente()" [disabled]="!hayPaginaSiguiente">
+                        Siguiente
+                    </button>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- CONSULTA DE DETALLE PRIVADO POR ID -->
+    <section class="tarjeta bloque-espacio">
+        <p class="seccion">DETALLE PRIVADO · AISLAMIENTO POR ACTOR</p>
+        <h2>Consultar detalle por ID</h2>
+        <p class="nota-aislamiento">
+            Solo el donante titular o un representante autorizado de la organización destino puede ver el detalle. Si consultás un aporte ajeno, el servidor devuelve 404.
+        </p>
+
+        <form class="form-detalle" (ngSubmit)="verDetalle(aporteIdConsulta)" novalidate>
+            <div class="campo">
+                <label for="detalle-id">ID del aporte (UUID)</label>
+                <div class="grupo-inline">
+                    <input
+                            id="detalle-id"
+                            name="aporteIdConsulta"
+                            [(ngModel)]="aporteIdConsulta"
+                            [disabled]="cargandoDetalle"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="Pegá el UUID del aporte a consultar">
+                    <button type="submit" [disabled]="cargandoDetalle">
+                        {{ cargandoDetalle ? 'Consultando...' : 'Consultar detalle' }}
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div aria-live="polite">
+            @if (cargandoDetalle) {
+                <p class="aviso" role="status">Cargando detalle privado del aporte...</p>
+            }
+            @if (errorDetalle) {
+                <p class="error" role="alert">{{ errorDetalle }}</p>
+            }
+            @if (aporteDetalle; as det) {
+                <div class="resultado">
+                    <h3>Detalle del aporte</h3>
+                    <dl>
+                        <dt>ID del aporte</dt>
+                        <dd><code>{{ det.id }}</code></dd>
+
+                        <dt>Referencia de operación</dt>
+                        <dd><code>{{ det.referenciaOperacion }}</code></dd>
+
+                        <dt>Organización destino</dt>
+                        <dd>{{ nombreOrganizacion(det.organizacionId) }} (<code>{{ det.organizacionId }}</code>)</dd>
+
+                        <dt>Campaña asociada</dt>
+                        <dd>{{ det.campaniaId ?? 'Sin campaña (aporte directo)' }}</dd>
+
+                        <dt>Donante titular</dt>
+                        <dd><code>{{ det.donanteId }}</code></dd>
+
+                        <dt>Importe · Moneda</dt>
+                        <dd><strong>{{ det.moneda }} {{ det.monto }}</strong></dd>
+
+                        <dt>Estado · Modo · Conciliación pendiente</dt>
+                        <dd>{{ det.estado }} · {{ det.modo }} · conciliacionPendiente={{ det.conciliacionPendiente }}</dd>
+
+                        <dt>Mensaje</dt>
+                        <dd>{{ det.mensaje ?? 'Sin mensaje' }}</dd>
+
+                        <dt>Creado en (UTC) · Confirmado en · Versión</dt>
+                        <dd>{{ det.creadoEn }} · confirmadoEn={{ det.confirmadoEn ?? 'null' }} · v{{ det.version }}</dd>
+                    </dl>
+                </div>
+            }
+        </div>
+    </section>
+</main>

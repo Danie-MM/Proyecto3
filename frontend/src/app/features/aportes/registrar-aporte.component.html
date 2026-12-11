@@ -1,0 +1,188 @@
+<main>
+    <p class="seccion">BLOQUE E · HISTORIA E-02</p>
+    <h1>Registrar aporte</h1>
+    <p class="intro">
+        Registrá una intención de aporte monetario en colones costarricenses (<strong>CRC</strong>).
+        En esta primera iteración el registro queda en estado <strong>PENDIENTE</strong> y modo <strong>PRUEBA</strong>: no se realiza ningún cobro ni acreditación real.
+    </p>
+
+    <section class="tarjeta">
+        <p class="seccion">DONANTE AUTENTICADO</p>
+        <h2>Datos del aporte</h2>
+
+        <form (ngSubmit)="prepararConfirmacion()" novalidate>
+            <div class="fila-dos">
+                <div class="campo">
+                    <label for="aporte-org">Organización destino</label>
+                    <select
+                            id="aporte-org"
+                            name="organizacionId"
+                            [(ngModel)]="organizacionId"
+                            (ngModelChange)="alCambiarOrganizacion()"
+                            [disabled]="registrando || enConfirmacion">
+                        @for (org of organizaciones; track org.id) {
+                            <option [value]="org.id">{{ org.nombre }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="aporte-campania">Campaña (opcional)</label>
+                    <select
+                            id="aporte-campania"
+                            name="campaniaId"
+                            [(ngModel)]="campaniaId"
+                            [disabled]="registrando || enConfirmacion || cargandoCampanias">
+                        <option value="">Sin campaña (aporte directo a la organización)</option>
+                        @for (camp of campaniasOrganizacion; track camp.id) {
+                            <option [value]="camp.id">
+                                {{ camp.nombre }} — {{ camp.disponibleParaAporte ? 'Disponible' : camp.estado + ' (No disponible)' }}
+                            </option>
+                        }
+                    </select>
+                    <small>
+                        {{ cargandoCampanias ? 'Cargando campañas de la organización...' : 'Podés donar directo a la organización o elegir una campaña vigente.' }}
+                    </small>
+                </div>
+            </div>
+
+            <div class="fila-dos">
+                <div class="campo">
+                    <label for="aporte-monto">Monto (CRC)</label>
+                    <input
+                            id="aporte-monto"
+                            name="monto"
+                            type="text"
+                            inputmode="decimal"
+                            [(ngModel)]="monto"
+                            [disabled]="registrando || enConfirmacion"
+                            autocomplete="off"
+                            placeholder="Ej. 2500.00">
+                    <small>Entre 0.01 y 999999999999.99 con 0 a 2 decimales (ej. 25, 25.5 o 0.01).</small>
+                </div>
+
+                <div class="campo">
+                    <label for="aporte-moneda">Moneda</label>
+                    <input id="aporte-moneda" name="moneda" [value]="moneda" disabled>
+                    <small>Moneda fija habilitada para el recorrido: colones (CRC).</small>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label for="aporte-mensaje">Mensaje para la organización (opcional)</label>
+                <textarea
+                        id="aporte-mensaje"
+                        name="mensaje"
+                        rows="2"
+                        maxlength="500"
+                        [(ngModel)]="mensaje"
+                        [disabled]="registrando || enConfirmacion"
+                        placeholder="Nota breve para el refugio (máximo 500 caracteres)"></textarea>
+                <small>{{ mensaje.trim().length }}/500 caracteres.</small>
+            </div>
+
+            <div class="campo">
+                <label for="aporte-idem">Clave de idempotencia (Idempotency-Key)</label>
+                <div class="grupo-inline">
+                    <input
+                            id="aporte-idem"
+                            name="idempotencyKey"
+                            [(ngModel)]="idempotencyKey"
+                            [disabled]="registrando"
+                            autocomplete="off"
+                            spellcheck="false">
+                    <button
+                            type="button"
+                            class="secundario"
+                            (click)="regenerarClave()"
+                            [disabled]="registrando">
+                        Nueva clave
+                    </button>
+                </div>
+                <small>Evita duplicados ante doble clic o reintentos con los mismos datos.</small>
+            </div>
+
+            @if (!enConfirmacion) {
+                <button type="submit" [disabled]="registrando">
+                    Revisar destino e importe
+                </button>
+            }
+        </form>
+
+        @if (errorValidacion) {
+            <p class="error" role="alert">{{ errorValidacion }}</p>
+        }
+
+        <!-- PASO DE CONFIRMACIÓN PREVIA -->
+        @if (enConfirmacion) {
+            <div class="panel-confirmacion" aria-live="polite">
+                <p class="seccion">CONFIRMACIÓN PREVIA</p>
+                <h3>Verificá el destino y el importe antes de confirmar</h3>
+
+                <dl>
+                    <dt>Organización destino</dt>
+                    <dd>{{ nombreOrganizacionSeleccionada }}</dd>
+
+                    <dt>Campaña</dt>
+                    <dd>{{ descripcionCampaniaSeleccionada }}</dd>
+
+                    <dt>Importe a registrar</dt>
+                    <dd class="importe-destacado">{{ moneda }} {{ montoFormateadoVistaPrevia }}</dd>
+
+                    @if (mensaje.trim()) {
+                        <dt>Mensaje</dt>
+                        <dd>{{ mensaje.trim() }}</dd>
+                    }
+                </dl>
+
+                <p class="nota-sin-cobro">
+                    Aviso: Esta operación registra únicamente una intención en estado <strong>PENDIENTE</strong> y modo <strong>PRUEBA</strong>. No se ejecutará ningún cobro.
+                </p>
+
+                <div class="acciones-confirmacion">
+                    <button type="button" (click)="confirmarYRegistrar()" [disabled]="registrando">
+                        {{ registrando ? 'Registrando aporte...' : 'Confirmar y registrar aporte' }}
+                    </button>
+                    <button type="button" class="secundario" (click)="volverAEditar()" [disabled]="registrando">
+                        Modificar datos
+                    </button>
+                </div>
+            </div>
+        }
+
+        <div aria-live="polite">
+            @if (registrando) {
+                <p class="aviso" role="status">Enviando registro al servidor...</p>
+            }
+            @if (errorServidor) {
+                <p class="error" role="alert">{{ errorServidor }}</p>
+            }
+            @if (aporteCreado; as creado) {
+                <div class="resultado">
+                    <h3>Aporte registrado exitosamente</h3>
+                    <dl>
+                        <dt>ID del aporte</dt>
+                        <dd><code>{{ creado.id }}</code></dd>
+
+                        <dt>Referencia de operación</dt>
+                        <dd><code>{{ creado.referenciaOperacion }}</code></dd>
+
+                        <dt>Importe registrado</dt>
+                        <dd><strong>{{ creado.moneda }} {{ creado.monto }}</strong></dd>
+
+                        <dt>Estado · Modo · Conciliación pendiente</dt>
+                        <dd>{{ creado.estado }} · {{ creado.modo }} · conciliacionPendiente={{ creado.conciliacionPendiente }}</dd>
+
+                        <dt>Registrado en (UTC) · Versión</dt>
+                        <dd>{{ creado.creadoEn }} · v{{ creado.version }}</dd>
+                    </dl>
+
+                    <div class="acciones-confirmacion">
+                        <a class="boton-link" routerLink="/aportes">Ver en historial de aportes (E-03)</a>
+                        <button type="button" class="secundario" (click)="nuevoAporte()">Registrar otro aporte</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+</main>
