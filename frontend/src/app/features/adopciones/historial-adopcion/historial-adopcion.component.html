@@ -1,0 +1,13 @@
+<section aria-label="Historial de la solicitud">
+  <h3>Historial de la solicitud</h3>
+  <ol class="historial">
+    @for (evento of eventos; track evento.id) {
+      <li>
+        <time [attr.datetime]="evento.creadoEn">{{ evento.creadoEn | date:'dd/MM/yyyy HH:mm' }}</time>
+        <strong>{{ texto(evento.accion) }}</strong>
+        <p>{{ evento.estadoAnterior ? texto(evento.estadoAnterior) + ' → ' : '' }}{{ texto(evento.estadoNuevo) }}</p>
+        @if (evento.motivo) { <p class="motivo">{{ evento.motivo }}</p> }
+      </li>
+    } @empty { <li>No hay eventos comunicables.</li> }
+  </ol>
+</section>

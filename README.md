@@ -159,3 +159,7 @@ Las guías [B01_PASO_A_PASO.md](docs/B01_PASO_A_PASO.md) e
 Sus referencias a `demo-b01`, al selector de Luna y a resultados de 130/18/28
 pruebas son **históricas**; no reemplazan el arranque autenticado ni la verificación
 actual de A/B/C.
+
+## Revisión de solicitudes de adopción (D-03)
+
+Panel, permisos, transiciones, pruebas y evidencia: [D03_REVISION_ADOPCIONES](docs/D03_REVISION_ADOPCIONES.md).

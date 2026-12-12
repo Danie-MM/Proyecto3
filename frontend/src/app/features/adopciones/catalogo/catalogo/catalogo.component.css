@@ -8,7 +8,6 @@ h3 { font-size:1.6rem; }
   display:flex; justify-content:space-between; align-items:stretch; overflow:hidden;
   background:linear-gradient(110deg,#e5f1fa,#fdf5f2); border:1px solid #d6e4ed; border-radius:1.25rem;
 }
-<<<<<<< HEAD
 
 .pantalla-inicial {
     display: grid;
@@ -36,46 +35,6 @@ main {
     box-sizing: border-box;
     background-color: #F5F8FC;
     text-align: center;
-=======
-.portada div { padding:clamp(1rem,3.25vw,2.7rem); align-self:center; }
-.portada p { margin:.65rem 0 0; font-size:clamp(1rem,2vw,1.3rem); }
-.portada img { width:44%; min-height:100%; max-height:16rem; object-fit:cover; object-position:50% 10%; border-radius:8rem 0 0 2rem; }
-.form-pets { display:grid; grid-template-columns:1.45fr 1fr 1.05fr 1fr 1fr auto auto; align-items:end; gap:.75rem; margin-bottom:1.4rem; }
-label { min-width:0; font-size:.87rem; font-weight:650; }
-input, select { display:block; margin-top:.28rem; width:100%; padding:.4rem .65rem; color:#233c4b;
-  background:white; border:1px solid #aabfce; font-weight:400; font-size:1rem; }
-input, select, button, a { min-height:2.7rem; border-radius:.7rem; }
-a, button { display:inline-flex; gap:.6rem; justify-content:center; align-items:center; border:0; padding:.5rem 1.1rem;
-  font-weight:650; background:#245b78; color:white; text-decoration:none; }
-a:hover, button:enabled:hover { background:#19445c; }
-#filter-button-clean { background:#f9ded5; color:#733724; }
-#filter-button-clean:hover { background:#f5cabc; }
-button:disabled { background:#d8e0e6; color:#455a67; }
-[role=alert] { grid-column:1/-1; color:#9b2c2c; }
-.lista-mascota { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,30rem),1fr)); gap:1.1rem; }
-.tarjeta-mascota { display:grid; min-width:0; grid-template-columns:40% 1fr; gap:1.2rem; padding:.8rem; border-radius:1.1rem;
-  background:white; border:1px solid #ccdbe4; box-shadow:0 3px 12px #19445c08; }
-.foto-mascota { position:relative; overflow:hidden; border-radius:.85rem; min-height:11.5rem;
-  background:#e8f1f6 url('/assets/icons/pets-svgrepo-com.svg') center / 3rem no-repeat; }
-.foto-mascota img { position:absolute; width:100%; height:100%; object-fit:cover; }
-.datos-mascota { display:flex; flex-direction:column; align-items:flex-start; padding:.35rem .4rem .35rem 0; min-width:0; overflow-wrap:anywhere; }
-.linea, nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; width:100%; }
-.linea span { font-size:.82rem; border-radius:2rem; color:#216e45; background:#e8f4ec; font-weight:700; padding:.22rem .72rem; }
-.datos-mascota p { margin:.45rem 0 0; }
-.datos-mascota .rasgos { color:#516775; margin-bottom:1rem; font-size:.9rem; }
-.datos-mascota a { margin-top:auto; align-self:flex-end; }
-nav { justify-content:center; margin-top:1.4rem; }
-@media (max-width:1000px) {
-  .form-pets { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .form-pets label:first-child { grid-column:span 2; }
-}
-@media (max-width:650px) {
-  main { width:calc(100% - 1.7rem); }
-  .portada img { width:34%; border-radius:4rem 0 0 1.5rem; }
-  .form-pets { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .tarjeta-mascota { gap:.85rem; grid-template-columns:35% 1fr; }
-  button { padding-inline:.6rem; }
->>>>>>> origin/main
 }
 @media (max-width:420px) {
   .tarjeta-mascota { grid-template-columns:1fr; }
@@ -83,7 +42,6 @@ nav { justify-content:center; margin-top:1.4rem; }
   .datos-mascota { padding:.15rem; }
   .datos-mascota a { align-self:stretch; }
 }
-<<<<<<< HEAD
 
 header > div:last-child {
     justify-self: end;
@@ -522,5 +480,3 @@ footer {
 #conocer-button:hover {
     background-color: #19445C;
 }
-=======
->>>>>>> origin/main

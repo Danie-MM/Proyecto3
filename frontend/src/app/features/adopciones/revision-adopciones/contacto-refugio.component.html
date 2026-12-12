@@ -1,0 +1,31 @@
+<app-header></app-header>
+<main>
+  <a routerLink="/catalogo">← Volver al catálogo</a>
+  <h1>Contactar al refugio</h1>
+  @if (mascota(); as m) {
+    <h2>{{ m.organizacion.nombre }}</h2>
+    <p>Seguimiento de tu solicitud para {{ m.nombre }}.</p>
+  }
+  <p>Enviá una solicitud de adopción para que el refugio conozca tu interés y pueda contactarte por el medio autorizado. Sus decisiones y motivos aparecen en este historial.</p>
+  <button type="button" (click)="cargar()" [disabled]="cargando()">Actualizar seguimiento</button>
+  @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+  @if (cargando()) { <p role="status">Consultando seguimiento…</p> }
+  @for (solicitud of solicitudes(); track solicitud.solicitudAdopcionId) {
+    <button type="button" (click)="verDetalle(solicitud.solicitudAdopcionId)" [disabled]="cargando()">Solicitud {{ solicitud.estado.replaceAll('_', ' ') }}</button>
+  } @empty {
+    @if (!cargando() && !error()) {
+      <p>Todavía no enviaste una solicitud para esta mascota.</p>
+      @if (mascota(); as m) {
+        <a class="boton" routerLink="/solicitud-adopcion" [state]="{ mascota: m }">Enviar solicitud al refugio</a>
+      }
+    }
+  }
+  @if (seleccionada(); as solicitud) {
+    <article>
+      <h2>{{ solicitud.estado.replaceAll('_', ' ') }}</h2>
+      @if (solicitud.motivoUltimaDecision) { <p class="motivo">{{ solicitud.motivoUltimaDecision }}</p> }
+      <p>Una aprobación permite continuar el proceso; todavía no formaliza la adopción.</p>
+      <app-historial-adopcion [eventos]="historial()"></app-historial-adopcion>
+    </article>
+  }
+</main>

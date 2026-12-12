@@ -49,7 +49,7 @@ class CatalogoComportamientosInicialIntegrationTest {
 
         jdbc.execute((ConnectionCallback<Void>) conexion -> {
             ScriptUtils.executeSqlScript(conexion, new EncodedResource(
-                    new ClassPathResource("db/migration/V17__datos_iniciales_comportamientos.sql"), "UTF-8"));
+                    new ClassPathResource("db/migration/V23__datos_iniciales_comportamientos.sql"), "UTF-8"));
             return null;
         });
 

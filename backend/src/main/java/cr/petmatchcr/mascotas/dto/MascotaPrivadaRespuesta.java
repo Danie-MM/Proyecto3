@@ -15,17 +15,32 @@ public record MascotaPrivadaRespuesta(
     public record Etiqueta(UUID id, String nombre) {}
 
     public static MascotaPrivadaRespuesta desde(Mascota mascota) {
-        return new MascotaPrivadaRespuesta(mascota.getId(), mascota.getCreadoEn(), mascota.getVersion(),
-                mascota.getNombre(), mascota.getEspecie().getCodigo(), mascota.getEdadEstimadaMeses(),
-                mascota.getTamano(), mascota.getEnergia(), mascota.getResponsableUsuarioId(),
-                mascota.getOrganizacionId(), mascota.getDisponibilidad(), mascota.isActiva(),
-                mascota.getComportamientoIds(), mascota.getComportamientos().stream()
-<<<<<<< HEAD
-                    .map(etiqueta -> new Etiqueta(etiqueta.id(), etiqueta.nombre())).toList(), mascota.getFotoUrl());
-=======
-                    .map(etiqueta -> new Etiqueta(etiqueta.id(), etiqueta.nombre())).toList(),
-                mascota.tieneFoto() ? "/api/v1/mascotas/" + mascota.getId() + "/foto" : null,
-                mascota.getDescripcion());
->>>>>>> origin/main
+        String fotoUrl = mascota.getFotoUrl();
+
+        if (mascota.tieneFoto()) {
+            fotoUrl = "/api/v1/mascotas/" + mascota.getId() + "/foto";
+        }
+
+        return new MascotaPrivadaRespuesta(
+                mascota.getId(),
+                mascota.getCreadoEn(),
+                mascota.getVersion(),
+                mascota.getNombre(),
+                mascota.getEspecie().getCodigo(),
+                mascota.getEdadEstimadaMeses(),
+                mascota.getTamano(),
+                mascota.getEnergia(),
+                mascota.getResponsableUsuarioId(),
+                mascota.getOrganizacionId(),
+                mascota.getDisponibilidad(),
+                mascota.isActiva(),
+                mascota.getComportamientoIds(),
+                mascota.getComportamientos().stream()
+                        .map(etiqueta -> new Etiqueta(
+                                etiqueta.id(), etiqueta.nombre()))
+                        .toList(),
+                fotoUrl,
+                mascota.getDescripcion()
+        );
     }
 }

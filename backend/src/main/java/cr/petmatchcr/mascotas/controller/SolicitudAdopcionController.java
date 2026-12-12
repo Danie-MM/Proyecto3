@@ -39,7 +39,7 @@ public class SolicitudAdopcionController {
         return ResponseEntity.of(solicitudAdopcionService.findById(solicitudAdopcionId).map(solicitudAdopcionMapper::toDto));
     }
 
-    @PostMapping("/")
+    @PostMapping({"", "/"})
     public ResponseEntity<SolicitudAdopcionDTO> create(@Valid @RequestBody SolicitudAdopcionDTO solicitudAdopcionDto) {
         var resultado = solicitudAdopcionService.create(
                 solicitudAdopcionMapper.toEntity(solicitudAdopcionDto)

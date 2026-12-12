@@ -43,6 +43,14 @@ public class SolicitudAdopcionService {
     }
 
     public Optional<SolicitudAdopcion> findById(UUID solicitudAdopcionId) {
+        var actor = contextoMascotas.actual();
+        return solicitudAdopcionRepository.findById(solicitudAdopcionId).filter(solicitud ->
+                actor.usuarioId().equals(solicitud.getAdoptanteUsuarioId())
+                || actor.organizaciones().contains(solicitud.getOrganizacionId()));
+    }
+
+    /** Editar y cancelar siguen siendo operaciones exclusivas del adoptante. */
+    private Optional<SolicitudAdopcion> buscarPropia(UUID solicitudAdopcionId) {
         UUID usuarioId = contextoMascotas.actual().usuarioId();
         return solicitudAdopcionRepository.findById(solicitudAdopcionId).filter(solicitud -> usuarioId.equals(solicitud.getAdoptanteUsuarioId()));
     }
@@ -74,6 +82,8 @@ public class SolicitudAdopcionService {
         solicitud.setContactoAutorizadoEn(LocalDateTime.now());
         solicitud.setEstado("ENVIADA");
         solicitud.setVersion(0);
+        solicitud.setUltimoDecisorUsuarioId(null);
+        solicitud.setMotivoUltimaDecision(null);
 
         SolicitudAdopcion guardada = solicitudAdopcionRepository.saveAndFlush(solicitud);
         
@@ -98,7 +108,7 @@ public class SolicitudAdopcionService {
                     "La versión es inválida."
             );
         }
-        return findById(id).map(solicitud -> {
+        return buscarPropia(id).map(solicitud -> {
 
             if (solicitud.getVersion() != versionEsperada) {
                 throw new ErrorMascota(
@@ -123,7 +133,7 @@ public class SolicitudAdopcionService {
                     "La versión es inválida."
             );
         }
-        SolicitudAdopcion solicitud = findById(id).orElseThrow(() -> new ErrorMascota(
+        SolicitudAdopcion solicitud = buscarPropia(id).orElseThrow(() -> new ErrorMascota(
                 404,
                 "NO_ENCONTRADA",
                 "La solicitud no existe."

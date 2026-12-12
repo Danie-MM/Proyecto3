@@ -12,6 +12,9 @@
     <div>
         <a href="" class="header-content" routerLink="/solicitud-adopcion" routerLinkActive="activo">Solicitudes de adopción</a>
     </div>
+    @if(authService.sesionIniciada$ | async) {
+    <div><a class="header-content" routerLink="/revision-adopciones">Revisar solicitudes</a></div>
+    }
     <div>
         @if(authService.sesionIniciada$ | async) {
         <Button id="button-cuenta" routerLink="/login" (click)="authService.cerrarSesion()">Cerrar sesión</Button>
@@ -20,4 +23,5 @@
         <button type="button" routerLink="/login">Iniciar sesión</button>
         }
     </div>
+
 </header>

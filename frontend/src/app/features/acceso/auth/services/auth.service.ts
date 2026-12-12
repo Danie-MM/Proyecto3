@@ -1,10 +1,6 @@
 
 import { inject, Injectable, signal } from '@angular/core';
-<<<<<<< HEAD
-import { BehaviorSubject, Observable } from 'rxjs';
-=======
-import { Observable, finalize, map } from 'rxjs';
->>>>>>> origin/main
+import { BehaviorSubject, finalize, map, Observable } from 'rxjs';
 import { EscriturasHttpService } from '../../../../shared/escrituras-http.service';
 
 import { RegistroRequest } from '../models/registro-request';
@@ -29,10 +25,9 @@ export class AuthService {
   private static readonly TOKEN_KEY = 'petmatch_token';
   private static readonly USUARIO_KEY = 'petmatch_usuario';
 
-  // variables que manejan el estado de la sesión
+  /** Manejan el estado de la sesión */
   private readonly sessionSubject = new BehaviorSubject<boolean>(this.obtenerUsuario() !== null);
   readonly sesionIniciada$ = this.sessionSubject.asObservable();
-  // 
 
   readonly roles = signal<string[]>([]);
   readonly usuarioEnSesion = signal<UsuarioDto | null>(null);

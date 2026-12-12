@@ -1,38 +1,29 @@
 package cr.petmatchcr.mascotas.controller;
 
-import cr.petmatchcr.mascotas.dto.EventoSolicitudAdopcionDTO;
-import cr.petmatchcr.mascotas.mapper.EventoSolicitudAdopcionMapper;
+import cr.petmatchcr.mascotas.dto.HistorialSolicitudAdopcionDTO;
+import cr.petmatchcr.mascotas.model.AccionSolicitudAdopcion;
 import cr.petmatchcr.mascotas.service.EventoSolicitudAdopcionService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.UUID;
 import java.util.List;
+import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+/** Consulta autorizada del historial que puede comunicarse al adoptante. */
 @RestController
 @RequestMapping("/api/v1/solicitudes-adopcion")
-@Slf4j
 public class EventoSolicitudAdopcionController {
+    private final EventoSolicitudAdopcionService eventos;
 
-    private final EventoSolicitudAdopcionMapper eventoSolicitudAdopcionMapper;
-    private final EventoSolicitudAdopcionService eventoSolicitudAdopcionService;
-
-    public EventoSolicitudAdopcionController(EventoSolicitudAdopcionMapper eventoSolicitudAdopcionMapper, EventoSolicitudAdopcionService eventoSolicitudAdopcionService) {
-        this.eventoSolicitudAdopcionMapper = eventoSolicitudAdopcionMapper;
-        this.eventoSolicitudAdopcionService = eventoSolicitudAdopcionService;
+    public EventoSolicitudAdopcionController(EventoSolicitudAdopcionService eventos) {
+        this.eventos = eventos;
     }
 
-    @GetMapping("/{id}/eventos")
-    public ResponseEntity<List<EventoSolicitudAdopcionDTO>> findById(@PathVariable("id") UUID id){
-        log.info("Buscando el evento de solicitud por ID.");
-
-        var eventos = eventoSolicitudAdopcionService.findBySolicitudAdopcionId(id);
-        var respuesta = eventoSolicitudAdopcionMapper.toDto(eventos);
-
-        return ResponseEntity.ok(respuesta);
+    @GetMapping({"/{id}/historial", "/{id}/eventos"})
+    public ResponseEntity<List<HistorialSolicitudAdopcionDTO>> findById(@PathVariable UUID id) {
+        var historial = eventos.findBySolicitudAdopcionId(id).stream()
+                .filter(evento -> evento.getAccion() != AccionSolicitudAdopcion.CORRECCION_ADOPCION)
+                .map(HistorialSolicitudAdopcionDTO::desde).toList();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(historial);
     }
 }

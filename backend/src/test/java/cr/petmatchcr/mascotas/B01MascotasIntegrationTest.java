@@ -201,13 +201,49 @@ class B01MascotasIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"responsableUsuarioId", "disponibilidad", "clinica", "fotoUrl", "id", "creadoEn", "version", "activa"})
+    @ValueSource(strings = {"responsableUsuarioId", "disponibilidad", "clinica", "id", "creadoEn", "version", "activa"})
     void elClienteNoPuedeIntroducirCamposReservados(String campo) throws Exception {
         int antes = cantidadMascotas();
         Map<String, Object> solicitud = alta();
         solicitud.put(campo, campo.equals("disponibilidad") ? "ADOPTADA" : UUID.randomUUID().toString());
         enviarAlta(titular, solicitud, UUID.randomUUID()).andExpect(status().isBadRequest());
         assertThat(cantidadMascotas()).isEqualTo(antes);
+    }
+
+    @Test
+    void aceptaYConservaFotoYDescripcion() throws Exception {
+        Map<String, Object> solicitud = alta();
+
+        String foto = "/assets/fotos_ejemplo/luna.jpg";
+        String descripcion = "Le gusta correr.";
+
+        solicitud.put("fotoUrl", foto);
+        solicitud.put("descripcion", "  " + descripcion + "  ");
+
+        Map<String, Object> creada = crear(
+                titular,
+                solicitud,
+                UUID.randomUUID()
+        );
+
+        UUID mascotaId = id(creada);
+
+        assertThat(creada)
+                .containsEntry("fotoUrl", foto)
+                .containsEntry("descripcion", descripcion);
+
+        http.perform(get(RUTA + "/{id}", mascotaId)
+                        .with(user(titular.toString())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fotoUrl").value(foto))
+                .andExpect(jsonPath("$.descripcion").value(descripcion));
+
+        assertThat(jdbc.queryForMap(
+                "SELECT foto_url, descripcion FROM mascota WHERE id = ?",
+                mascotaId
+        ))
+                .containsEntry("foto_url", foto)
+                .containsEntry("descripcion", descripcion);
     }
 
     @ParameterizedTest

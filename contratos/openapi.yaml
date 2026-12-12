@@ -1,0 +1,255 @@
+openapi: 3.0.3
+info:
+  title: PetMatchCR - Solicitudes y revisión de adopciones
+  version: 0.1.0
+  description: >-
+    Contrato implementado de D-02 y D-03. Complementa los contratos de mascotas
+    y entorno existentes. La adopción no se formaliza mediante estas rutas.
+servers:
+  - url: /
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/solicitudes-adopcion:
+    get:
+      summary: Listar únicamente las solicitudes del adoptante autenticado
+      responses:
+        '200':
+          description: Solicitudes propias
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Solicitud' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      summary: Enviar una solicitud con identidad y organización derivadas del servidor
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AltaSolicitud' }
+      responses:
+        '201':
+          description: Solicitud creada en ENVIADA
+          headers:
+            Location: { schema: { type: string }, description: URI del detalle }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Solicitud' }
+        '200':
+          description: Ya existe una solicitud activa del adoptante para esa mascota
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Solicitud' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/CsrfInvalido' }
+  /api/v1/organizaciones/{organizacionId}/solicitudes-adopcion:
+    parameters:
+      - in: path
+        name: organizacionId
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Listar solicitudes de una organización administrable actualmente
+      responses:
+        '200':
+          description: Lista del ámbito autorizado, Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Solicitud' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrada' }
+  /api/v1/solicitudes-adopcion/{solicitudId}:
+    parameters:
+      - { $ref: '#/components/parameters/SolicitudId' }
+    get:
+      summary: Consultar como titular o representante vigente de la organización
+      responses:
+        '200':
+          description: Detalle autorizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Solicitud' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrada' }
+  /api/v1/solicitudes-adopcion/{solicitudId}/historial:
+    parameters:
+      - { $ref: '#/components/parameters/SolicitudId' }
+    get:
+      summary: Consultar eventos comunicables como titular o representante vigente
+      description: Omite identificadores de actores, detalles de corrección y notas internas.
+      responses:
+        '200':
+          description: Eventos ordenados por fecha e identificador, Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Evento' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrada' }
+  /api/v1/solicitudes-adopcion/{solicitudId}/revision:
+    parameters:
+      - { $ref: '#/components/parameters/SolicitudId' }
+    post:
+      summary: Transitar de ENVIADA a EN_REVISION
+      description: Exige representación vigente y mascota activa, disponible y en la misma organización.
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Revision' }
+      responses:
+        '200':
+          description: Solicitud actualizada; versión incrementada y evento persistido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Solicitud' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/CsrfInvalido' }
+        '404': { $ref: '#/components/responses/NoEncontrada' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+  /api/v1/solicitudes-adopcion/{solicitudId}/decision:
+    parameters:
+      - { $ref: '#/components/parameters/SolicitudId' }
+    post:
+      summary: Transitar de EN_REVISION a APROBADA o RECHAZADA
+      description: >-
+        RECHAZADA exige motivo comunicable. Se revalidan representación, versión y
+        disponibilidad. Estado, evento y auditoría se confirman en una transacción.
+        APROBADA conserva responsable y disponibilidad. No permite decisiones desde
+        estados terminales ni desde APROBADA.
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Decision' }
+      responses:
+        '200':
+          description: Decisión persistida y visible para el adoptante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Solicitud' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/CsrfInvalido' }
+        '404': { $ref: '#/components/responses/NoEncontrada' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    SolicitudId:
+      name: solicitudId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Csrf:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      description: Obtener en GET /api/v1/sesion/csrf y conservar la cookie de esa sesión.
+      schema: { type: string }
+  schemas:
+    Revision:
+      type: object
+      additionalProperties: false
+      required: [versionEsperada]
+      properties:
+        versionEsperada: { type: integer, minimum: 0 }
+    Decision:
+      type: object
+      additionalProperties: false
+      required: [versionEsperada, estado]
+      properties:
+        versionEsperada: { type: integer, minimum: 0 }
+        estado: { type: string, enum: [APROBADA, RECHAZADA] }
+        motivo:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Obligatorio y no vacío después de recortar espacios para RECHAZADA.
+    AltaSolicitud:
+      type: object
+      required: [mascotaId, motivacion, tipoContacto, contacto, autorizarContacto]
+      properties:
+        mascotaId: { type: string, format: uuid }
+        motivacion: { type: string, minLength: 20, maxLength: 1000 }
+        tipoContacto: { type: string, enum: [CORREO, TELEFONO] }
+        contacto: { type: string, maxLength: 254 }
+        autorizarContacto: { type: boolean, enum: [true], writeOnly: true }
+    Solicitud:
+      type: object
+      properties:
+        solicitudAdopcionId: { type: string, format: uuid }
+        mascotaId: { type: string, format: uuid }
+        motivacion: { type: string }
+        tipoContacto: { type: string }
+        contacto: { type: string }
+        contactoAutorizadoEn: { type: string, format: date-time }
+        motivoUltimaDecision: { type: string, nullable: true }
+        estado:
+          type: string
+          enum: [ENVIADA, EN_REVISION, APROBADA, RECHAZADA, CANCELADA, FORMALIZADA, CERRADA_POR_INDISPONIBILIDAD]
+        version: { type: integer, minimum: 0 }
+    Evento:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        creadoEn: { type: string, format: date-time }
+        accion: { type: string }
+        estadoAnterior: { type: string, nullable: true }
+        estadoNuevo: { type: string }
+        motivo: { type: string, nullable: true }
+        versionAnterior: { type: integer, nullable: true }
+        versionNueva: { type: integer }
+    Error:
+      type: object
+      properties:
+        codigo: { type: string }
+        mensaje: { type: string }
+        erroresCampos:
+          type: array
+          items:
+            type: object
+            properties:
+              campo: { type: string }
+              mensaje: { type: string }
+        trazaId: { type: string, format: uuid }
+  responses:
+    Validacion:
+      description: Datos inválidos; no cambia el historial
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoAutenticado:
+      description: Sesión ausente o identidad no vigente
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    CsrfInvalido:
+      description: Token CSRF ausente o inválido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoEncontrada:
+      description: Recurso inexistente, ajeno o permiso revocado; no revela su existencia
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflicto:
+      description: VERSION_DESACTUALIZADA, DISPONIBILIDAD_MODIFICADA o TRANSICION_NO_PERMITIDA; exige actualizar
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

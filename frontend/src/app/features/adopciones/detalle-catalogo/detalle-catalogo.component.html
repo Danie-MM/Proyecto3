@@ -23,7 +23,10 @@
                 <div class="botones-mascota">
                     <button id="solicitar-button" type="button" routerLink="/solicitud-adopcion"
                         [state]="{ mascota: mascota }">Solicitar adopción</button>
-                    <button id="contactar-button" type="button">Contactar al refugio</button>
+                    @if (mascota; as seleccionada) {
+                    <button id="contactar-button" type="button"
+                        [routerLink]="['/contactar-refugio', seleccionada.id]">Contactar al refugio</button>
+                    }
                     @if(!(authService.sesionIniciada$ | async)) {
                     <p>Inicia sesión para continuar.</p>
                     }

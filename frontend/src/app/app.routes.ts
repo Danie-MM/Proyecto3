@@ -13,6 +13,21 @@ import { SolicitudAdopcionComponent } from './features/adopciones/solicitud-adop
 import { DetalleCatalogoComponent } from './features/adopciones/detalle-catalogo/detalle-catalogo.component';
 
 export const routes: Routes = [
+  {
+    path: 'revision-adopciones', canActivate: [authGuard],
+    loadComponent: () => import('./features/adopciones/revision-adopciones/revision-adopciones.component')
+      .then(m => m.RevisionAdopcionesComponent)
+  },
+  {
+    path: 'organizaciones/:organizacionId/solicitudes-adopcion', canActivate: [authGuard],
+    loadComponent: () => import('./features/adopciones/revision-adopciones/revision-adopciones.component')
+      .then(m => m.RevisionAdopcionesComponent)
+  },
+  {
+    path: 'contactar-refugio/:mascotaId', canActivate: [authGuard],
+    loadComponent: () => import('./features/adopciones/revision-adopciones/contacto-refugio.component')
+      .then(m => m.ContactoRefugioComponent)
+  },
   { path: 'solicitudes-refugio', canActivate: [authGuard], loadComponent: () => import('./features/acceso/solicitudes-refugio/solicitudes-refugio.component').then(m => m.SolicitudesRefugioComponent) },
 
   {
@@ -31,17 +46,16 @@ export const routes: Routes = [
     canActivate: [entradaModulosGuard]
   },
   {
-<<<<<<< HEAD
     path: 'catalogo',
     canActivate: [authGuard],
     children: [
       {
-        path: '',
+        path: '', title: 'Catálogo de mascotas | PetMatchCR',
         pathMatch: 'full',
         component: CatalogoComponent,
       },
       {
-        path: ':id',
+        path: ':id', title: 'Detalles de mascotas | PetMatchCR',
         component: DetalleCatalogoComponent
       }
     ]
@@ -50,15 +64,6 @@ export const routes: Routes = [
     path:'solicitud-adopcion',
     component: SolicitudAdopcionComponent,
     canActivate: [authGuard]
-=======
-    path: 'catalogo', title: 'Mascotas en adopción | PetMatchCR',
-    component: CatalogoComponent
-  },
-  {
-    path: 'catalogo/:id', title: 'Ficha de adopción | PetMatchCR',
-    loadComponent: () => import('./features/mascotas/publicacion/ficha-publica.component')
-      .then(modulo => modulo.FichaPublicaComponent)
->>>>>>> origin/main
   },
   {
     path: 'mascotas',

@@ -1,0 +1,54 @@
+<app-header></app-header>
+<main>
+  <a routerLink="/organizaciones">← Mis organizaciones</a>
+  <h1>Solicitudes del refugio</h1>
+  <p>Revisá las solicitudes de tu organización y comunicá una decisión al adoptante.</p>
+  @if (organizaciones().length) {
+    <label for="organizacion">Organización</label>
+    <select id="organizacion" [(ngModel)]="organizacionId" (ngModelChange)="cargar()" [disabled]="guardando() || cargando()">
+      @for (organizacion of organizaciones(); track organizacion.id) {
+        <option [value]="organizacion.id">{{ organizacion.nombre }}</option>
+      }
+    </select>
+    <button type="button" (click)="cargar()" [disabled]="cargando() || guardando()">Actualizar panel</button>
+  } @else if (!cargando()) {
+    <p>No tenés organizaciones con permiso de administración vigente.</p>
+  }
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (mensaje()) { <p class="exito" role="status">{{ mensaje() }}</p> }
+  @if (cargando()) { <p role="status">Consultando solicitudes…</p> }
+  <div class="paneles">
+    <section aria-label="Solicitudes de la organización">
+      @for (solicitud of solicitudes(); track solicitud.solicitudAdopcionId) {
+        <article>
+          <h2>{{ solicitud.estado.replaceAll('_', ' ') }}</h2>
+          <p>Solicitud: {{ solicitud.solicitudAdopcionId }}</p>
+          <p>Mascota: {{ solicitud.mascotaId }}</p>
+          <button type="button" (click)="verDetalle(solicitud.solicitudAdopcionId)" [disabled]="cargando() || guardando()">Ver solicitud</button>
+        </article>
+      } @empty { @if (!cargando() && organizaciones().length && !error()) { <p>No hay solicitudes en esta organización.</p> } }
+    </section>
+    @if (seleccionada(); as solicitud) {
+      <article aria-label="Detalle autorizado">
+        <h2>Detalle de la solicitud</h2>
+        <p><strong>Estado:</strong> {{ solicitud.estado.replaceAll('_', ' ') }} · Versión {{ solicitud.version }}</p>
+        <p class="motivo">{{ solicitud.motivacion }}</p>
+        <p><strong>Contacto autorizado:</strong> {{ solicitud.contacto }}</p>
+        <button type="button" (click)="verDetalle(solicitud.solicitudAdopcionId)" [disabled]="guardando()">Actualizar detalle</button>
+        @if (solicitud.estado === 'ENVIADA') {
+          <button type="button" (click)="revisar()" [disabled]="guardando() || conflicto()">Iniciar revisión</button>
+        }
+        @if (solicitud.estado === 'EN_REVISION') {
+          <label for="motivo">Motivo comunicable al adoptante (obligatorio para rechazar)</label>
+          <textarea id="motivo" name="motivo" [(ngModel)]="motivo" maxlength="1000" [disabled]="guardando() || conflicto()"></textarea>
+          <div class="acciones">
+            <button type="button" (click)="decidir('APROBADA')" [disabled]="guardando() || conflicto()">Aprobar solicitud</button>
+            <button type="button" class="rechazar" (click)="decidir('RECHAZADA')" [disabled]="guardando() || conflicto() || !motivo.trim()">Rechazar con motivo</button>
+          </div>
+        }
+        <p>Aprobar la solicitud no formaliza la adopción ni cambia la disponibilidad de la mascota.</p>
+        <app-historial-adopcion [eventos]="historial()"></app-historial-adopcion>
+      </article>
+    }
+  </div>
+</main>

@@ -30,32 +30,24 @@ public record CrearMascotaSolicitud(
         @UniqueElements(message = "Cada etiqueta de comportamiento debe aparecer una sola vez.")
         List<@NotNull(message = "Cada etiqueta debe tener un identificador.") UUID> comportamientoIds,
         UUID organizacionId,
-<<<<<<< HEAD
+// <<<<<<< HEAD
         @Size(max = 2048, message = "La ruta de la foto es demasiado larga.")
-                String fotoUrl
-=======
+                String fotoUrl,
+// =======
         @CodePointLength(max = 500, message = "La descripción puede tener hasta 500 caracteres.")
         String descripcion
->>>>>>> origin/main
+// >>>>>>> origin/main
 ) {
     public CrearMascotaSolicitud(String nombre, String especie, Integer edadEstimadaMeses,
-                                  String tamano, String energia, List<UUID> comportamientoIds,
-                                  UUID organizacionId) {
-        this(nombre, especie, edadEstimadaMeses, tamano, energia, comportamientoIds, organizacionId, null);
+                                 String tamano, String energia, List<UUID> comportamientoIds,
+                                 UUID organizacionId) {
+        this(nombre, especie, edadEstimadaMeses, tamano, energia, comportamientoIds, organizacionId, null, null);
     }
 
     // Conserva el constructor individual usado durante los primeros pasos de B-01.
     public CrearMascotaSolicitud(String nombre, String especie, Integer edadEstimadaMeses,
-                                String tamano, String energia, List<UUID> comportamientoIds) {
+                                 String tamano, String energia, List<UUID> comportamientoIds) {
         this(nombre, especie, edadEstimadaMeses, tamano, energia, comportamientoIds, null);
-    }
-    public CrearMascotaSolicitud(
-            String nombre, String especie, Integer edadEstimadaMeses,
-            String tamano, String energia, List<UUID> comportamientoIds,
-            UUID organizacionId) {
-
-        this(nombre, especie, edadEstimadaMeses, tamano, energia,
-                comportamientoIds, organizacionId, null);
     }
 
     public CrearMascotaSolicitud {

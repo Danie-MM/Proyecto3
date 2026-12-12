@@ -61,9 +61,9 @@ public class EventoSolicitudAdopcionService {
 
         if (!esAdoptante && !administraOrganizacion) {
             throw new ErrorMascota(
-                    403,
-                    "SIN_PERMISO",
-                    "No tiene permiso para consultar esta solicitud."
+                    404,
+                    "NO_ENCONTRADA",
+                    "La solicitud no existe o no está disponible para tu cuenta."
             );
         }
     }

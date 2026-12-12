@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record SolicitudAdopcionDTO(
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     UUID solicitudAdopcionId,
     UUID mascotaId,
     @NotBlank(message = "La motivación es un dato obligatorio.")
@@ -27,7 +28,9 @@ public record SolicitudAdopcionDTO(
     boolean autorizarContacto,
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     LocalDateTime contactoAutorizadoEn,
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     String motivoUltimaDecision,
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     String estado,
     Integer version
 ) {

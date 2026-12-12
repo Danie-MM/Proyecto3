@@ -16,19 +16,6 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-<<<<<<< HEAD
-    <!-- @if (auth.usuarioEnSesion()) {
-      <nav class="navegacion-modulos" aria-label="Secciones de PetMatchCR">
-        <a routerLink="/mascotas" routerLinkActive="actual">Mis mascotas</a>
-        <a routerLink="/catalogo" routerLinkActive="actual">Adoptar</a>
-        <a routerLink="/mi-ubicacion" routerLinkActive="actual">Mi ubicación</a>
-        <a routerLink="/comprobar-entorno" routerLinkActive="actual">Comprobar entorno</a>
-        <a routerLink="/solicitud-adopcion" routerLinkActive="actual">Solicitudes de adopción</a>
-
-      </nav>
-    } -->
-    <router-outlet />`,
-=======
     @if (mostrarNavegacion()) {
       <header class="cabecera">
         <div class="barra">
@@ -127,7 +114,6 @@ import { AuthService } from './features/acceso/auth/services/auth.service';
 
     <router-outlet />
   `,
->>>>>>> origin/main
   styles: [`
     .cabecera {
       color: #233c4b;
